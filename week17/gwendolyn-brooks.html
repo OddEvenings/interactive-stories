@@ -3,370 +3,366 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gwendolyn Brooks: A Poet Who Inspired Others</title>
+<title>Gwendolyn Brooks — Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f6f4ee; --card:#ffffff; --ink:#1f2430; --muted:#5d6475; --line:#d9d5ca;
-  --a:#2f6fdb; --a-soft:#e3ecfb; --b:#d9622b; --b-soft:#fbe8de;
-  --ok:#2e8b57; --ok-soft:#e1f3e8; --bad:#c0392b; --bad-soft:#f8e1de; --hl:#fff3b0;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
-header .kicker{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
-h1{font-size:38px;line-height:1.15;margin:4px 0 6px}
-.eq{color:var(--muted);font-size:19px;margin:0 0 6px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
-button{font:inherit;font-size:16px;font-weight:600;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
-button:hover{background:#f0eee8}
-button.primary{background:var(--ink);color:#fff}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 0 rgba(0,0,0,.03)}
-section h2{margin:0 0 12px;font-size:24px;display:flex;align-items:center;gap:10px}
-.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;flex:none}
-.help{color:var(--muted);font-size:16px;margin:0 0 10px}
-/* word box */
-.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.word{border:2px solid var(--a);background:var(--a-soft);border-radius:12px;padding:10px 12px}
-.word b{font-size:20px;color:var(--a);display:block}
-.mean-reveal{cursor:pointer;color:transparent;background:repeating-linear-gradient(45deg,#ecebe6,#ecebe6 6px,#e2e0d9 6px,#e2e0d9 12px);border-radius:6px;padding:2px 6px;user-select:none;font-size:16px}
-.mean-reveal.shown{color:var(--ink);background:none;padding:0}
-body.answers .mean-reveal{color:var(--ink);background:none;padding:0}
-/* reading */
-.chapter{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
-.chapter:last-child{border-bottom:none}
-.chapter svg{width:120px;height:120px}
-.chapter h3{margin:0 0 6px;font-size:22px}
-.chapter p{margin:0 0 10px}
-mark{background:var(--hl);padding:0 3px;border-radius:4px;font-weight:600}
-.check{background:#faf9f5;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px}
-.check .qt{font-weight:700;margin-bottom:8px}
-.opts{display:flex;gap:8px;flex-wrap:wrap}
-.opts button{font-weight:600;text-align:left}
-.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
-.opts button.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
-body.answers .opts button[data-right="1"]{background:var(--ok);border-color:var(--ok);color:#fff}
-.think{margin-top:10px;font-size:16px;color:var(--muted)}
-.think b{color:var(--ink)}
-/* timeline */
-.tl{display:flex;flex-direction:column;gap:10px}
-.ev{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;user-select:none}
-.ev .slot{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px dashed var(--muted);font-weight:800}
-.ev.picked .slot{border-style:solid;background:var(--ink);color:#fff;border-color:var(--ink)}
-.ev.ok{border-color:var(--ok);background:var(--ok-soft)} .ev.ok .slot{background:var(--ok);border-color:var(--ok)}
-.ev.bad{border-color:var(--bad);background:var(--bad-soft)} .ev.bad .slot{background:var(--bad);border-color:var(--bad)}
-/* sort */
-.bank{display:flex;flex-wrap:wrap;gap:10px;min-height:64px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:#faf9f5}
-.bins{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.bin{border-radius:14px;border:3px solid;min-height:200px;padding:10px;display:flex;flex-direction:column}
-.bin.a{border-color:var(--a);background:var(--a-soft)} .bin.b{border-color:var(--b);background:var(--b-soft)}
-.bin h3{margin:2px 4px 4px;font-size:22px}
-.bin .sub{margin:0 4px 10px;font-size:15px;color:var(--muted)}
-.bin.a h3{color:var(--a)} .bin.b h3{color:var(--b)}
-.bin .drop{display:flex;flex-direction:column;gap:10px;flex:1}
-.bin.over,.bank.over{outline:4px solid var(--hl)}
-.bin.target{cursor:pointer;box-shadow:0 0 0 4px var(--hl)}
-.cardw{font-weight:600;font-size:17px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;cursor:grab;user-select:none;touch-action:manipulation}
-.cardw.sel{background:var(--hl);transform:translateY(-2px);box-shadow:0 3px 0 var(--ink)}
-.cardw.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
-.cardw.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
-.score{font-weight:700;font-size:20px;margin-left:6px}
-/* writing */
-.wq{padding:12px 0;border-bottom:1px solid var(--line)}
-.wq:last-child{border-bottom:none}
-.wq .qt{font-weight:700}
-.wq .hint{font-size:15px;color:var(--muted);margin:2px 0 8px}
-textarea{width:100%;min-height:90px;font:inherit;font-size:17px;border:2px solid var(--line);border-radius:10px;padding:10px}
-textarea:focus{outline:none;border-color:var(--a)}
-.sample{display:none;margin-top:8px;background:var(--ok-soft);border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;font-size:16px}
-body.answers .sample{display:block}
-.challenge{background:var(--hl);border-radius:12px;padding:12px 16px;font-weight:600}
-.note{font-size:13px;color:var(--muted);margin-top:30px}
-@media (max-width:640px){
-  h1{font-size:30px}
-  .bins{grid-template-columns:1fr}
-  .chapter{grid-template-columns:1fr}
-  .chapter svg{width:90px;height:90px}
-}
-@media print{
-  body{background:#fff} .toolbar{display:none}
-  section{break-inside:avoid;box-shadow:none}
-}
+  :root{
+    --bg:#f4f7fb; --card:#fff; --ink:#1f2a37; --muted:#5b6777; --line:#d6dde6;
+    --brand:#6d28d9; --brand-ink:#fff; --story:#f5f3ff;
+    --ok:#15803d; --ok-bg:#dcfce7; --bad:#b91c1c; --bad-bg:#fee2e2; --warn-bg:#fef9c3; --warn:#854d0e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;font-size:21px;line-height:1.6}
+  header{background:var(--brand);color:var(--brand-ink);padding:20px 16px}
+  header .wrap{max-width:860px;margin:0 auto}
+  header h1{margin:0;font-size:1.45em;line-height:1.2}
+  header p{margin:4px 0 0;opacity:.92;font-size:.85em}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .top{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+  .top label{font-weight:600}
+  .top input{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:10px;min-width:220px}
+  .status{margin-left:auto;font-weight:700;color:var(--muted)}
+  .status.done{color:var(--ok)}
+  .howto{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);font-size:.9em}
+  .howto p{margin:0}
+  .banner{display:none;background:var(--ok-bg);color:var(--ok);border-radius:14px;padding:16px;margin-bottom:16px;font-weight:700;font-size:1.1em;text-align:center}
+  .banner.show{display:block}
+  .banner .big{font-size:1.8em;display:block;line-height:1.2}
+  h2.section{font-size:1.2em;margin:30px 0 10px;color:var(--brand)}
+  .story{background:var(--story);border-radius:14px;padding:18px 20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:6px solid #8b5cf6}
+  .story h3{margin:0 0 8px;font-size:1.1em}
+  .story p{margin:0 0 12px;text-indent:1.5em}
+  .story p:last-child{margin-bottom:0}
+  .story .by{text-indent:0;color:var(--muted);font-size:.85em;margin-top:-6px}
+  .vocab{font-weight:700;border-bottom:2px dotted var(--brand)}
+  .q{background:var(--card);border-radius:14px;padding:18px 16px;margin:0 0 22px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:6px solid var(--line);position:relative}
+  .q.right{border-left-color:var(--ok)}
+  .q.wrong{border-left-color:var(--bad)}
+  .q.done{border-left-color:var(--ok)}
+  .q.done .mark{display:block;background:var(--ok-bg);color:var(--ok)}
+  textarea.resp{font:inherit;font-size:1em;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;resize:vertical;line-height:1.5}
+  textarea.resp:focus{outline:none;border-color:var(--brand)}
+  textarea.resp::placeholder{color:#9aa4b2}
+  textarea.resp:disabled{background:#f3f4f6;color:var(--ink)}
+  .starter{color:var(--muted);font-size:.78em;margin-top:6px}
+  .mark{display:none;position:absolute;top:14px;right:14px;font-weight:700;border-radius:99px;padding:2px 12px;font-size:.8em}
+  .q.right .mark{display:block;background:var(--ok-bg);color:var(--ok)}
+  .q.wrong .mark{display:block;background:var(--bad-bg);color:var(--bad)}
+  .tag{display:inline-block;font-size:.7em;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+  .qhead{display:flex;gap:10px;align-items:baseline;margin-bottom:12px;padding-right:170px}
+  .num{background:var(--ink);color:#fff;border-radius:6px;padding:0 10px;font-weight:700;flex:none}
+  .prompt{font-weight:600}
+  .hint{color:var(--muted);font-size:.8em;margin:-4px 0 10px}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;cursor:pointer}
+  .opt:has(input:checked){border-color:var(--brand);background:#f5f3ff}
+  .opt input{width:22px;height:22px;flex:none;margin-top:5px}
+  .opt .letter{font-weight:700;flex:none}
+  figure{margin:0 0 12px;background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  figcaption{font-weight:700;margin-bottom:8px}
+  svg.bee{width:100%;max-width:560px;height:auto;display:block;margin:0 auto}
+  table.jobs{width:100%;border-collapse:collapse;font-size:.92em}
+  table.jobs th, table.jobs td{border:2px solid var(--line);padding:8px 10px;text-align:left}
+  table.jobs th{background:#f3f4f6}
+  .turnin{background:var(--card);border-radius:14px;padding:20px 16px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:6px solid var(--brand);text-align:center;margin-top:28px}
+  .turnin p{margin:0 0 12px}
+  button.go{font:inherit;font-weight:700;font-size:1.1em;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:12px 28px;cursor:pointer}
+  button.go:disabled{background:#9ca3af;cursor:default}
+  .msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:.92em;display:none;text-align:left}
+  .msg.warn{display:block;background:var(--warn-bg);color:var(--warn)}
+  .confirm{display:none;margin-top:14px;padding:14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);text-align:left}
+  .confirm.show{display:block}
+  .confirm .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .confirm button{font:inherit;font-weight:700;border-radius:10px;padding:8px 18px;cursor:pointer;border:2px solid var(--warn)}
+  .confirm .yes{background:var(--warn);color:#fff}
+  .confirm .no{background:#fff;color:var(--warn)}
+  table.sum{width:100%;border-collapse:collapse;font-size:.85em;margin-top:12px;text-align:left}
+  table.sum th, table.sum td{border-bottom:1px solid var(--line);padding:6px 8px}
+  .good{color:var(--ok);font-weight:700} .badc{color:var(--bad);font-weight:700}
+  footer{color:var(--muted);font-size:.75em;text-align:center;padding:20px 16px 40px}
 </style>
 </head>
 <body>
+<header><div class="wrap">
+  <h1>Gwendolyn Brooks</h1>
+  <p>Reading · Ideas and Support · Main Ideas and Details</p>
+</div></header>
+
 <main>
-<header>
-  <div class="kicker">Week 17 · Monday · Reading · Grades 3 and 4</div>
-  <h1>Gwendolyn Brooks: A Poet Who Inspired Others</h1>
-  <p class="eq"><b>Essential question:</b> What can we learn from the life of Gwendolyn Brooks?</p>
-  <div class="toolbar">
-    <button class="primary" id="checkAll">Check my answers</button>
-    <button id="toggleAns">Teacher: show answers</button>
-    <button id="resetAll">Start over</button>
+  <div class="top">
+    <div><label for="name">Your name:</label> <input id="name" autocomplete="off" placeholder="Type your full name"></div>
+    <div class="status" id="status">Not turned in yet</div>
   </div>
-</header>
 
-<section>
-  <h2><span class="num">1</span>Word box</h2>
-  <p class="help">These words are in the reading. Guess what each one means, then tap the stripes to check.</p>
-  <div class="words" id="words"></div>
-</section>
+  <div class="banner" id="banner"></div>
 
-<section>
-  <h2><span class="num">2</span>Read and check</h2>
-  <p class="help">Read each part. Answer the check question before you move on. Highlighted words are in the word box.</p>
-  <div id="chapters"></div>
-</section>
+  <div class="howto"><p><strong>Directions:</strong> Read each part of the story. Then answer the question under it in <strong>complete sentences</strong>. Use details from the story. You can scroll back up to reread the story at any time. Turn in your work at the bottom of the page.</p></div>
 
-<section>
-  <h2><span class="num">3</span>Put her life in order</h2>
-  <p class="help">Tap the events in the order they happened: first to last. Tap an event again to take it back. Press <b>Check order</b> when all 6 have a number.</p>
-  <div class="tl" id="timeline"></div>
-  <div class="toolbar">
-    <button class="primary" id="checkOrder">Check order</button>
-    <button id="resetOrder">Try again</button>
-    <span class="score" id="orderScore" aria-live="polite"></span>
+  <!-- ===== Part 1 ===== -->
+  <h2 class="section">Part 1: A Prize-Winning Poet</h2>
+  <div class="story">
+    <h3>Gwendolyn Brooks</h3>
+    <p class="by">by Mia Lewis</p>
+    <p style="text-indent:0;font-weight:700">A Prize-Winning Poet</p>
+    <p>Gwendolyn Brooks was a poet. She wrote many books of poetry. In 1950, she won a big award for a book called <em>Annie Allen</em>. It was the Pulitzer Prize. She was the first black poet to win this prize.</p>
+    <p>Winning the Pulitzer changed her life. She joked about it. “Sometimes I feel my name is Gwendolyn Pulitzer Brooks,” she said.</p>
   </div>
-</section>
-
-<section>
-  <h2><span class="num">4</span>Fact or opinion?</h2>
-  <p class="help">A <b>fact</b> can be proven true. An <b>opinion</b> tells what someone thinks or feels. Drag each sentence into the right group, or tap a sentence and then tap its group.</p>
-  <div class="bank" id="bank"></div>
-  <div class="bins" id="bins"></div>
-  <div class="toolbar">
-    <button class="primary" id="checkSort">Check</button>
-    <button id="shuffleSort">Shuffle and try again</button>
-    <span class="score" id="sortScore" aria-live="polite"></span>
+  <div class="q" data-id="1">
+    <span class="tag">Ideas and Support</span>
+    <div class="qhead"><span class="num">1</span><span class="prompt">Write two facts you read in Part 1.</span></div>
+    <div class="opts" data-q="1"></div>
   </div>
-</section>
 
-<section>
-  <h2><span class="num">5</span>Think and write</h2>
-  <p class="help">Answer in complete sentences. Use details from the reading.</p>
-  <div id="writing"></div>
-</section>
+  <!-- ===== Part 2 ===== -->
+  <h2 class="section">Part 2: Early Poems</h2>
+  <div class="story">
+    <h3>Early Poems</h3>
+    <p>Brooks was born in 1917. She grew up in Chicago. She started making up rhymes at an early age. Her mother and father helped her. They taught her to read and write.</p>
+    <p>Her first poem was printed in a Chicago newspaper when she was 13. By the time she was 17, she had published 75 poems.</p>
+    <p>Brooks was brave. She sent her work to Langston Hughes, a famous poet. He told her to keep writing!</p>
+  </div>
+  <div class="q" data-id="2">
+    <span class="tag">Ideas and Support</span>
+    <div class="qhead"><span class="num">2</span><span class="prompt">How does the author support her idea that Brooks was brave?</span></div>
+    <div class="opts" data-q="2"></div>
+  </div>
 
-<section>
-  <div class="challenge">Challenge: Gwendolyn Brooks told young writers, "Talk about what you wonder." What do you wonder about? Write one question, then write two lines of a poem about it.</div>
-</section>
+  <!-- ===== Part 3 ===== -->
+  <h2 class="section">Part 3: Bronzeville</h2>
+  <div class="story">
+    <h3>Bronzeville</h3>
+    <p>Gwendolyn Brooks went to college. Later she married and had two children. She also followed Hughes’s advice. She kept on writing! Her first book came out in 1945. A book of poems for children came out a few years later.</p>
+    <p>Both books were about Bronzeville, an African American <span class="vocab">neighborhood</span> in Chicago. The poems brought the town to life. They told about the people.</p>
+  </div>
+  <div class="q" data-id="3">
+    <span class="tag">Main Ideas and Details</span>
+    <div class="qhead"><span class="num">3</span><span class="prompt">Why do you think the author includes information about Bronzeville?</span></div>
+    <div class="opts" data-q="3"></div>
+  </div>
 
-<p class="note">The reading on this page is a short retelling written for our class. Read the full biography in your Week 17 reader.</p>
+  <!-- ===== Part 4 ===== -->
+  <h2 class="section">Part 4: Poetic Voice</h2>
+  <div class="story">
+    <h3>Poetic Voice</h3>
+    <p>Brooks felt poetry should be read out loud. She loved to read her poems to people. She read wherever people would listen. She read in schools. She read in hospitals. She read in apartment buildings.</p>
+    <p>She took her poems wherever she went. She was always ready to read!</p>
+  </div>
+  <div class="q" data-id="4">
+    <span class="tag">Ideas and Support</span>
+    <div class="qhead"><span class="num">4</span><span class="prompt">How did Gwendolyn Brooks feel about poetry?</span></div>
+    <div class="opts" data-q="4"></div>
+  </div>
+
+  <!-- ===== Part 5 ===== -->
+  <h2 class="section">Part 5: The Black Arts Movement</h2>
+  <div class="story">
+    <h3>The Black Arts Movement</h3>
+    <p>Gwendolyn Brooks went to a meeting in 1967. She met many young poets there. These poets were very proud to be black. They wrote about things that were important to black Americans.</p>
+    <p>These poets were part of the Black Arts Movement. They set an example for Brooks. She had always written about African American life. Now she began to write more about things important to African Americans. She wrote about the way they were treated. She wrote about <span class="vocab">injustice</span>. She did not want people to be treated unfairly just because they were African American.</p>
+  </div>
+  <div class="q" data-id="5">
+    <span class="tag">Main Ideas and Details</span>
+    <div class="qhead"><span class="num">5</span><span class="prompt">How did the poets of the Black Arts Movement set an example for Brooks?</span></div>
+    <div class="opts" data-q="5"></div>
+  </div>
+
+  <!-- ===== Part 6 ===== -->
+  <h2 class="section">Part 6: Spreading the Word</h2>
+  <div class="story">
+    <h3>Spreading the Word</h3>
+    <p>Brooks became important in the Black Arts Movement. She <span class="vocab">preferred</span> to have her books printed by African American printers. She worked with young African American poets. She said she learned a lot from young people.</p>
+    <p>Brooks ran poetry <span class="vocab">workshops</span> and held poetry contests. Mostly she held the contests in schools. Once she held a contest in a prison. She often paid for the prizes with her own money.</p>
+  </div>
+  <div class="q" data-id="6">
+    <span class="tag">Ideas and Support</span>
+    <div class="qhead"><span class="num">6</span><span class="prompt">Do you think the author feels that the Black Arts Movement was important? Explain.</span></div>
+    <div class="opts" data-q="6"></div>
+  </div>
+
+  <!-- ===== Part 7 ===== -->
+  <h2 class="section">Part 7: An Inspiration to Others</h2>
+  <div class="story">
+    <h3>An Inspiration to Others</h3>
+    <p>Brooks kept writing books for children. She told children to be proud of who they were. She gave advice to young poets. She said, “Talk about what you wonder.”</p>
+    <p>Brooks won <span class="vocab">numerous</span> awards. She was given many honors. She even had a school named after her! It was her dream to help others. Her dream came true. She helped many writers. She <span class="vocab">inspired</span> black poets to write about their own lives.</p>
+  </div>
+  <div class="q" data-id="7">
+    <span class="tag">Main Ideas and Details</span>
+    <div class="qhead"><span class="num">7</span><span class="prompt">How did Gwendolyn Brooks’s dream come true?</span></div>
+    <div class="opts" data-q="7"></div>
+  </div>
+
+  <!-- ===== Reread and Respond ===== -->
+  <h2 class="section">Reread and Respond</h2>
+  <div class="q" data-id="8">
+    <div class="qhead"><span class="num">8</span><span class="prompt">What was Bronzeville?</span></div>
+    <div class="hint">Hint: For clues, look at Part 3.</div>
+    <div class="opts" data-q="8"></div>
+  </div>
+  <div class="q" data-id="9">
+    <div class="qhead"><span class="num">9</span><span class="prompt">Why did Brooks read poetry in many places?</span></div>
+    <div class="hint">Hint: For a clue, see Part 4.</div>
+    <div class="opts" data-q="9"></div>
+  </div>
+  <div class="q" data-id="10">
+    <div class="qhead"><span class="num">10</span><span class="prompt">Why was Gwendolyn Brooks an inspiration to young black writers?</span></div>
+    <div class="hint">Hint: What did Brooks write about? How might her success have affected others?</div>
+    <div class="opts" data-q="10"></div>
+  </div>
+  <div class="q" data-id="11">
+    <div class="qhead"><span class="num">11</span><span class="prompt">What does the author think about Gwendolyn Brooks? How can you tell?</span></div>
+    <div class="hint">Hint: You can find clues in every part!</div>
+    <div class="opts" data-q="11"></div>
+  </div>
+
+  <div class="turnin" id="turnin">
+    <p id="turnin-text">When you have finished every question, check your work. Then turn it in.<br><strong>You can only turn it in once.</strong></p>
+    <button class="go" id="go" type="button">Turn in my work</button>
+    <div class="msg" id="msg"></div>
+    <div class="confirm" id="confirm">
+      <div id="confirm-text"></div>
+      <div class="btns">
+        <button class="yes" id="yes" type="button">Yes, turn it in</button>
+        <button class="no" id="no" type="button">No, go back</button>
+      </div>
+    </div>
+    <div id="results"></div>
+  </div>
 </main>
+<footer>Story: “Gwendolyn Brooks” by Mia Lewis, © Houghton Mifflin Harcourt. For classroom use.</footer>
 
 <script>
-const ICON = {
-  book:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#e3ecfb"/><path d="M20 34 q20-8 40 0 v56 q-20-8-40 0z" fill="#fff" stroke="#2f6fdb" stroke-width="3"/><path d="M100 34 q-20-8-40 0 v56 q20-8 40 0z" fill="#fff" stroke="#2f6fdb" stroke-width="3"/><path d="M28 46h22M28 56h22M28 66h18M70 46h22M70 56h22M70 66h18" stroke="#9db6e6" stroke-width="3"/></svg>',
-  pencil:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#fbe8de"/><rect x="22" y="24" width="56" height="72" rx="4" fill="#fff" stroke="#d9622b" stroke-width="3"/><path d="M32 40h36M32 52h36M32 64h26" stroke="#f0b597" stroke-width="3"/><path d="M70 92 l26-46 l10 6 l-26 46 l-12 6z" fill="#f2c14e" stroke="#1f2430" stroke-width="2"/></svg>',
-  city:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#e1f3e8"/><rect x="14" y="56" width="18" height="44" fill="#2e8b57"/><rect x="36" y="38" width="20" height="62" fill="#3c9e68"/><rect x="60" y="48" width="16" height="52" fill="#2e8b57"/><rect x="80" y="30" width="24" height="70" fill="#3c9e68"/><path d="M40 46h4M48 46h4M40 56h4M48 56h4M40 66h4M48 66h4M86 40h4M94 40h4M86 52h4M94 52h4M86 64h4M94 64h4" stroke="#fff" stroke-width="3"/><rect x="8" y="100" width="104" height="6" fill="#1f2430"/></svg>',
-  mic:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#fff3b0"/><rect x="48" y="22" width="24" height="44" rx="12" fill="#1f2430"/><path d="M38 54 q0 24 22 24 q22 0 22-24" fill="none" stroke="#1f2430" stroke-width="4"/><path d="M60 78v18M44 98h32" stroke="#1f2430" stroke-width="4"/><path d="M86 34 q8 8 0 16M94 28 q14 14 0 28" fill="none" stroke="#d9622b" stroke-width="3"/></svg>',
-  people:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#e3ecfb"/><path d="M20 90 L60 30 L100 90z" fill="#2f6fdb" opacity=".25"/><path d="M30 92 h60" stroke="#2f6fdb" stroke-width="4"/><path d="M60 30 v-8M60 22 l14 5 l-14 5" fill="#d9622b" stroke="#d9622b" stroke-width="3"/><path d="M40 70h40M46 56h28M52 44h16" stroke="#2f6fdb" stroke-width="4"/></svg>',
-  trophy:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#fbe8de"/><path d="M40 26h40v20q0 22-20 22t-20-22z" fill="#f2c14e" stroke="#1f2430" stroke-width="3"/><path d="M40 32h-12q0 18 14 18M80 32h12q0 18-14 18" fill="none" stroke="#1f2430" stroke-width="3"/><path d="M60 68v14M44 94h32v-12h-32z" fill="#f2c14e" stroke="#1f2430" stroke-width="3"/></svg>',
-  star:'<svg viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="#e1f3e8"/><path d="M60 18 l11 24 26 3 -19 18 5 26 -23-13 -23 13 5-26 -19-18 26-3z" fill="#f2c14e" stroke="#1f2430" stroke-width="3"/><circle cx="28" cy="96" r="4" fill="#2e8b57"/><circle cx="92" cy="96" r="4" fill="#2e8b57"/><circle cx="60" cy="102" r="4" fill="#2e8b57"/></svg>'
-};
+/* ===== TEACHER SETUP ===== */
+var SHEET_URL  = 'https://script.google.com/macros/s/AKfycbzErVgsBCr9rPTjm2BgkHqhlG6HXufyAVZy4UGBQ3iv1aDcf8ZLGxAtjqknNYIJrz0UvA/exec';
+var ASSIGNMENT = 'ELA Gwendolyn Brooks';   // tab name in the Google Sheet
+/* ========================= */
+(function(){
+  /* ---------- Questions: sentence starters (shown faintly in each box) ---------- */
+  var Q = {
+    1: 'One fact is ... Another fact is ...',
+    2: 'The author shows Brooks was brave by telling that ...',
+    3: 'I think the author includes Bronzeville because ...',
+    4: 'Gwendolyn Brooks felt that poetry ...',
+    5: 'The poets set an example for Brooks by ...',
+    6: 'I think the author feels the Black Arts Movement was ... because ...',
+    7: 'Her dream came true because ...',
+    8: 'Bronzeville was ...',
+    9: 'Brooks read poetry in many places because ...',
+    10: 'Brooks was an inspiration to young black writers because ...',
+    11: 'The author thinks Gwendolyn Brooks is ... I can tell because ...'
+  };
+  var ids = Object.keys(Q);
+  var MIN_WORDS = 4;   // an answer needs at least this many words to count as answered
 
-const DATA = {
-  words: [
-    ["poet","a person who writes poems"],
-    ["published","printed in a book, newspaper, or magazine so people can read it"],
-    ["neighborhood","a part of a town or city where people live"],
-    ["injustice","something that is unfair to people"],
-    ["workshop","a class where people practice a skill together"],
-    ["inspire","to give someone the wish or courage to do something"],
-    ["honor","a special award or praise given to someone"]
-  ],
-  chapters: [
-    {icon:"book", title:"A Prize-Winning Poet",
-     text:["Gwendolyn Brooks was a <mark>poet</mark>. She wrote many books of poems. In 1950, she won the Pulitzer Prize, one of the biggest awards a writer can get. She won it for her book <i>Annie Allen</i>.",
-           "She was the first African American poet to win the Pulitzer Prize. The prize made her famous, and it changed her life."],
-     q:"Why was the 1950 Pulitzer Prize so important for Gwendolyn Brooks?",
-     opts:["She was the first African American poet to win it","It was her first poem","She won it for a song","It was a prize for running"], right:0,
-     think:"Find two facts in this part."},
-    {icon:"pencil", title:"Early Poems",
-     text:["Gwendolyn Brooks was born in 1917. She grew up in Chicago, Illinois. Her mother and father loved books. They helped her read and write, and she started making up rhymes when she was very young.",
-           "When she was only 13, one of her poems was <mark>published</mark>. By age 17, she had published 75 poems! She was also brave. She sent her poems to Langston Hughes, a famous poet, and he told her to keep writing."],
-     q:"Which detail shows that young Gwendolyn was brave?",
-     opts:["She grew up in Chicago","She sent her poems to a famous poet","She was born in 1917","Her parents loved books"], right:1,
-     think:"How did her parents help her become a writer?"},
-    {icon:"city", title:"Bronzeville",
-     text:["Gwendolyn went to college. Later, she married and had two children. She followed Langston Hughes's advice and kept writing. Her first book came out in 1945. A book of poems for children came out a few years later.",
-           "Both books were about Bronzeville, an African American <mark>neighborhood</mark> in Chicago. Her poems told about the people who lived there and made the neighborhood come alive."],
-     q:"What was Bronzeville?",
-     opts:["A famous prize","A book store","An African American neighborhood in Chicago","A school in Kansas"], right:2,
-     think:"Why do you think she wrote about the place where she lived?"},
-    {icon:"mic", title:"Reading Out Loud",
-     text:["Gwendolyn Brooks believed poems should be read out loud. She loved to share her poems with people. She read them in schools, in hospitals, and even in apartment buildings.",
-           "Anywhere people would listen, she was ready to read."],
-     q:"How did Gwendolyn Brooks feel about poetry?",
-     opts:["She thought poems were boring","She loved poetry and wanted to share it with everyone","She only read poems alone","She wanted poems to be kept secret"], right:1,
-     think:"Which places did she read her poems? Name two."},
-    {icon:"people", title:"Writing About Fairness",
-     text:["In 1967, Gwendolyn went to a meeting of writers. She met many young Black poets there. They were proud of who they were, and they wrote about things that mattered to African Americans.",
-           "These young poets set an example for her. She began to write even more about how African Americans were treated. She wrote about <mark>injustice</mark>, because she did not want anyone to be treated unfairly."],
-     q:"How did the young poets she met in 1967 change her writing?",
-     opts:["She stopped writing","She only wrote about animals","She wrote more about fairness and how African Americans were treated","She moved away from Chicago"], right:2,
-     think:"What does it mean to be treated unfairly?"},
-    {icon:"trophy", title:"Helping New Writers",
-     text:["Gwendolyn Brooks worked with young poets and said she learned a lot from them. She ran poetry <mark>workshops</mark> and held poetry contests, mostly in schools. She often paid for the prizes with her own money.",
-           "In 1968, she became the Poet Laureate of Illinois, the official poet of our state. She kept that job for the rest of her life."],
-     q:"What did Gwendolyn Brooks do to help young writers?",
-     opts:["She ran workshops and contests and paid for prizes","She closed the schools","She stopped sharing her poems","She only wrote for adults"], right:0,
-     think:"Why would someone pay for prizes with their own money?"},
-    {icon:"star", title:"An Inspiration to Others",
-     text:["Gwendolyn Brooks kept writing books for children. She told children to be proud of who they are. Her advice to young poets was, \"Talk about what you wonder.\"",
-           "She won many awards and <mark>honors</mark>, and schools are named after her. Her dream was to help others, and her dream came true. She helped and <mark>inspired</mark> many writers to write about their own lives."],
-     q:"How did her dream come true?",
-     opts:["She became a famous runner","She helped and inspired many writers","She moved to a new country","She stopped writing"], right:1,
-     think:"Is Gwendolyn Brooks a good example of a leader? Why?"}
-  ],
-  timeline: [
-    "Gwendolyn Brooks is born (1917).",
-    "One of her poems is published when she is 13.",
-    "Her first book of poems comes out (1945).",
-    "She wins the Pulitzer Prize for Annie Allen (1950).",
-    "She meets young poets at a writers' meeting (1967).",
-    "She becomes the Poet Laureate of Illinois (1968)."
-  ],
-  sort: {
-    fact: ["Gwendolyn Brooks was born in 1917.","She grew up in Chicago.","She won the Pulitzer Prize in 1950.","She read her poems in schools and hospitals.","Some schools are named after her."],
-    opinion: ["Her poems are the best poems ever written.","Poetry is more fun than math.","Bronzeville is the nicest neighborhood in Chicago.","Everyone should read poems out loud.","Langston Hughes gave the best advice."]
-  },
-  writing: [
-    ["Why did Gwendolyn Brooks read her poems in so many places?","Look at the part called \"Reading Out Loud.\"","She read her poems in many places because she believed poems should be read out loud, and she wanted to share them with as many people as possible."],
-    ["Why was Gwendolyn Brooks an inspiration to young Black writers?","Think about what she wrote about and how her success might help others.","She was an inspiration because she was the first African American poet to win the Pulitzer Prize and she wrote about her own people's lives. She also ran workshops and contests, which showed young writers they could succeed too."],
-    ["What does the author think about Gwendolyn Brooks? How can you tell?","You can find clues in every part.","The author admires her. The author calls her brave, says her poems made Bronzeville come alive, and says her dream to help others came true."],
-    ["How is Gwendolyn Brooks like the leader you are writing about in your biography essay?","Think about what made each of them a leader.","Answers will vary. Students compare one quality, such as courage, helping others, or working hard, using a detail about each person."]
-  ]
-};
-
-const $ = (s, r=document) => r.querySelector(s);
-const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const k in attrs){ if(k==="class") e.className=attrs[k]; else if(k==="text") e.textContent=attrs[k]; else if(k==="html") e.innerHTML=attrs[k]; else e.setAttribute(k,attrs[k]); } kids.forEach(k=>e.append(k)); return e; };
-const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
-
-// 1. Word box
-DATA.words.forEach(([w,m]) => {
-  const mr = el("span",{class:"mean-reveal",text:m,title:"tap to reveal",role:"button",tabindex:"0"});
-  const flip = ()=>mr.classList.toggle("shown");
-  mr.addEventListener("click",flip); mr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip();}});
-  $("#words").append(el("div",{class:"word"},el("b",{text:w}),mr));
-});
-
-// 2. Reading + check questions
-DATA.chapters.forEach((c,ci) => {
-  const body = el("div",{});
-  body.append(el("h3",{text:(ci+1)+". "+c.title}));
-  c.text.forEach(t => body.append(el("p",{html:t})));
-  const box = el("div",{class:"opts"});
-  c.opts.forEach((o,i) => {
-    const b = el("button",{type:"button",text:o,"data-right":i===c.right?"1":"0"});
-    b.addEventListener("click",()=>{
-      if(i===c.right){ box.querySelectorAll("button").forEach(x=>x.classList.remove("bad")); b.classList.add("ok"); }
-      else b.classList.add("bad");
-    });
-    box.append(b);
+  document.querySelectorAll('.opts[data-q]').forEach(function(box){
+    var id = box.dataset.q;
+    box.innerHTML = '<textarea class="resp" rows="3" data-k="text" placeholder="'+Q[id]+'" aria-label="Your answer to question '+id+'"></textarea>'+
+                    '<div class="starter">Sentence starter: <em>'+Q[id]+'</em></div>';
   });
-  body.append(el("div",{class:"check"},el("div",{class:"qt",text:"Check: "+c.q}),box));
-  body.append(el("div",{class:"think",html:"<b>Think and talk:</b> "+c.think}));
-  $("#chapters").append(el("div",{class:"chapter"},el("div",{html:ICON[c.icon]}),body));
-});
 
-// 3. Timeline
-let order = [];
-function buildTimeline(){
-  order = []; $("#orderScore").textContent=""; $("#timeline").innerHTML="";
-  shuffle(DATA.timeline.map((t,i)=>[t,i])).forEach(([t,i]) => {
-    const slot = el("span",{class:"slot",text:""});
-    const ev = el("div",{class:"ev",role:"button",tabindex:"0","data-i":i},slot,el("span",{text:t}));
-    const tap = () => {
-      ev.classList.remove("ok","bad"); $("#orderScore").textContent="";
-      const at = order.indexOf(ev);
-      if(at>=0) order.splice(at,1); else order.push(ev);
-      document.querySelectorAll(".ev").forEach(x=>{ const k=order.indexOf(x); x.classList.toggle("picked",k>=0); x.querySelector(".slot").textContent = k>=0 ? k+1 : ""; x.classList.remove("ok","bad"); });
+  /* ---------- Saved progress ---------- */
+  var KEY = 'ela-gwendolyn-brooks';
+  var state = null;
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  if (!state || typeof state !== 'object') state = { name:'', vals:{}, submitted:false };
+  if (!state.vals) state.vals = {};
+  function V(id){ if(!state.vals[id]) state.vals[id] = {}; return state.vals[id]; }
+  function save(){
+    state.updated = new Date().toISOString();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function words(t){ return String(t||'').trim().split(/\s+/).filter(Boolean).length; }
+  function answered(id){ return words(V(id).text) >= MIN_WORDS; }
+  function tally(){
+    var done = ids.filter(answered).length;
+    return {answered: done};
+  }
+
+  /* ---------- Send to teacher's Google Sheet ---------- */
+  // score = number of questions answered (written answers are checked by the teacher).
+  // Each result also carries the student's written answer in "answer".
+  function sendToTeacher(){
+    if (!/^https:\/\/script\.google\.com\//.test(SHEET_URL) || !state.submitted) return;
+    var payload = {
+      assignment: ASSIGNMENT, name: state.name.trim(), score: state.result.answered, total: ids.length,
+      results: ids.map(function(id){ return { q:+id, correct: answered(id), tries: answered(id) ? 1 : 0, answer: String(V(id).text||'').trim() }; }),
+      answers: ids.map(function(id){ return 'Q'+id+': '+String(V(id).text||'').trim(); }).join('\n')
     };
-    ev.addEventListener("click",tap); ev.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap();}});
-    $("#timeline").append(ev);
+    try {
+      fetch(SHEET_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) })
+        .catch(function(){});
+    } catch(e) {}
+  }
+
+  /* ---------- Wiring inputs ---------- */
+  var nameEl = document.getElementById('name');
+  nameEl.value = state.name || '';
+  nameEl.addEventListener('input', function(){ if (state.submitted) return; state.name = nameEl.value; save(); });
+
+  document.querySelectorAll('.q[data-id]').forEach(function(card){
+    var id = card.dataset.id, v = V(id);
+    var mark = document.createElement('span'); mark.className='mark'; card.appendChild(mark);
+    card.querySelectorAll('textarea').forEach(function(el){
+      el.value = v.text || '';
+      el.addEventListener('input', function(){
+        if (state.submitted) return;
+        V(id).text = el.value; save();
+      });
+    });
   });
-}
-buildTimeline();
-$("#resetOrder").addEventListener("click",buildTimeline);
-$("#checkOrder").addEventListener("click",()=>{
-  if(order.length < DATA.timeline.length){ $("#orderScore").textContent="Number all "+DATA.timeline.length+" events first."; return; }
-  let right=0;
-  order.forEach((ev,k)=>{ const ok = +ev.dataset.i===k; ev.classList.toggle("ok",ok); ev.classList.toggle("bad",!ok); if(ok) right++; });
-  $("#orderScore").textContent = right+" / "+order.length+" in the right place"+(right===order.length?" 🎉":"");
-});
-function showOrder(){
-  order = [];
-  const evs=[...document.querySelectorAll(".ev")].sort((a,b)=>a.dataset.i-b.dataset.i);
-  evs.forEach((ev,k)=>{ order.push(ev); ev.classList.add("picked","ok"); ev.classList.remove("bad"); ev.querySelector(".slot").textContent=k+1; $("#timeline").append(ev); });
-}
 
-// 4. Fact or opinion sort
-const bins = {};
-[["fact","Fact","can be proven true","a"],["opinion","Opinion","what someone thinks or feels","b"]].forEach(([k,label,sub,color]) => {
-  const drop = el("div",{class:"drop"});
-  const bin = el("div",{class:"bin "+color},el("h3",{text:label}),el("div",{class:"sub",text:sub}),drop);
-  bins[k] = drop; $("#bins").append(bin); wireTarget(bin, drop);
-});
-wireTarget($("#bank"), $("#bank"));
-let selected = null;
-function select(c){ if(selected) selected.classList.remove("sel"); selected = (selected===c)?null:c; if(selected) selected.classList.add("sel"); document.querySelectorAll(".bin").forEach(b=>b.classList.toggle("target",!!selected)); }
-function place(card, container){ card.classList.remove("ok","bad"); container.append(card); $("#sortScore").textContent=""; select(null); }
-function wireTarget(zone, container){
-  zone.addEventListener("dragover",e=>{e.preventDefault();zone.classList.add("over");});
-  zone.addEventListener("dragleave",()=>zone.classList.remove("over"));
-  zone.addEventListener("drop",e=>{e.preventDefault();zone.classList.remove("over");const c=document.getElementById(e.dataTransfer.getData("text/plain"));if(c)place(c,container);});
-  zone.addEventListener("click",e=>{ if(selected && !e.target.classList.contains("cardw")) place(selected,container); });
-}
-function buildSort(){
-  $("#bank").innerHTML=""; Object.values(bins).forEach(b=>b.innerHTML=""); $("#sortScore").textContent=""; selected=null;
-  const all=[]; for(const k in DATA.sort) DATA.sort[k].forEach(w=>all.push([w,k]));
-  shuffle(all).forEach(([w,k],i)=>{
-    const c = el("div",{class:"cardw",draggable:"true",id:"s"+i,"data-key":k,text:w,tabindex:"0",role:"button"});
-    c.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",c.id);});
-    c.addEventListener("click",e=>{e.stopPropagation();select(c);});
-    c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(c);}});
-    $("#bank").append(c);
+  /* ---------- Turn in ---------- */
+  var go = document.getElementById('go'), msg = document.getElementById('msg'),
+      confirmBox = document.getElementById('confirm'), confirmText = document.getElementById('confirm-text');
+
+  go.addEventListener('click', function(){
+    if (state.submitted) return;
+    msg.className='msg';
+    if (!state.name || !state.name.trim()){
+      msg.className='msg warn'; msg.textContent='Type your name at the top of the page first.';
+      nameEl.focus(); window.scrollTo({top:0, behavior:'smooth'}); return;
+    }
+    var blank = ids.filter(function(id){ return !answered(id); });
+    confirmText.innerHTML = blank.length
+      ? '<strong>You did not finish question'+(blank.length>1?'s ':' ')+blank.join(', ')+'.</strong><br>Each answer should be a complete sentence. Turn it in anyway?'
+      : '<strong>Are you sure you are finished?</strong><br>After you turn it in, you cannot change your answers.';
+    confirmBox.classList.add('show');
   });
-  document.querySelectorAll(".bin").forEach(b=>b.classList.remove("target"));
-}
-buildSort();
-$("#shuffleSort").addEventListener("click",buildSort);
-$("#checkSort").addEventListener("click",()=>{
-  let right=0; const total=document.querySelectorAll(".cardw").length;
-  for(const k in bins) bins[k].querySelectorAll(".cardw").forEach(c=>{ const ok=c.dataset.key===k; c.classList.toggle("ok",ok); c.classList.toggle("bad",!ok); if(ok) right++; });
-  const left=$("#bank").children.length;
-  $("#sortScore").textContent = right+" / "+total+" correct"+(left?" ("+left+" still to sort)":"")+(right===total?" 🎉":"");
-});
-function showSort(){ document.querySelectorAll(".cardw").forEach(c=>{ bins[c.dataset.key].append(c); c.classList.add("ok"); c.classList.remove("bad","sel"); }); }
+  document.getElementById('no').addEventListener('click', function(){ confirmBox.classList.remove('show'); });
+  document.getElementById('yes').addEventListener('click', function(){
+    if (state.submitted) return;
+    state.result = tally();
+    state.submitted = true;
+    state.submittedAt = new Date().toISOString();
+    save();
+    sendToTeacher();
+    showFinal();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
 
-// 5. Writing
-DATA.writing.forEach(([q,hint,sample],i) => {
-  $("#writing").append(el("div",{class:"wq"},el("div",{class:"qt",text:(i+1)+". "+q}),el("div",{class:"hint",text:"Hint: "+hint}),
-    el("textarea",{"aria-label":q,placeholder:"Type your answer in complete sentences..."}),el("div",{class:"sample",text:"Sample answer: "+sample})));
-});
-
-// Toolbar
-$("#checkAll").addEventListener("click",()=>{
-  $("#checkOrder").click(); $("#checkSort").click();
-  let missing=0; document.querySelectorAll(".check").forEach(c=>{ if(!c.querySelector(".ok")) missing++; });
-  if(missing) alertBox(missing+" check question"+(missing>1?"s":"")+" still need the right answer.");
-  else alertBox("All check questions are correct. Great reading!");
-});
-function alertBox(msg){ let n=$("#msg"); if(!n){ n=el("div",{id:"msg",class:"challenge",style:"margin-top:10px"}); $("header").append(n);} n.textContent=msg; }
-$("#toggleAns").addEventListener("click",e=>{
-  const on = document.body.classList.toggle("answers");
-  e.target.textContent = on ? "Teacher: hide answers" : "Teacher: show answers";
-  if(on){ showOrder(); showSort(); } else { buildTimeline(); buildSort(); }
-});
-$("#resetAll").addEventListener("click",()=>{
-  document.body.classList.remove("answers"); $("#toggleAns").textContent="Teacher: show answers";
-  document.querySelectorAll(".opts button").forEach(b=>b.classList.remove("ok","bad"));
-  document.querySelectorAll(".mean-reveal").forEach(m=>m.classList.remove("shown"));
-  document.querySelectorAll("textarea").forEach(t=>t.value="");
-  const m=$("#msg"); if(m) m.remove();
-  buildTimeline(); buildSort(); window.scrollTo(0,0);
-});
+  function showFinal(){
+    var g = state.result;
+    confirmBox.classList.remove('show');
+    nameEl.disabled = true;
+    document.querySelectorAll('.q[data-id] textarea').forEach(function(el){ el.disabled = true; });
+    document.querySelectorAll('.q[data-id]').forEach(function(card){
+      var ok = answered(card.dataset.id);
+      card.classList.add(ok ? 'done' : 'wrong');
+      card.querySelector('.mark').textContent = ok ? '✓ Answered' : '✗ Not finished';
+    });
+    var when = new Date(state.submittedAt).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+    var banner = document.getElementById('banner');
+    banner.innerHTML = '<span class="big">✓ Turned in</span>'+g.answered+' of '+ids.length+' questions answered · '+escapeHtml(state.name)+' · '+when;
+    banner.classList.add('show');
+    var st = document.getElementById('status'); st.textContent = '✓ Turned in'; st.classList.add('done');
+    go.disabled = true; go.textContent = '✓ Turned in';
+    document.getElementById('turnin-text').innerHTML = 'Your work has been turned in. Your teacher will read your answers and go over them with you.';
+  }
+  if (state.submitted && state.result) showFinal();
+})();
 </script>
 </body>
 </html>
