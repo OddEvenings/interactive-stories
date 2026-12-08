@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--main:#16406b;--accent:#3d8fc6;--soft:#eef4fa;--card:#fff;--vocab:#c2412d;--ink:#1c2733;--tint:#dce8f4;--ok:#1f7a3a;--warn:#b5651d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soft);color:var(--ink);font-family:Poppins,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.top h1{font-family:Fredoka,Poppins,sans-serif;font-size:20px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who{font-size:13px;opacity:.9}
+.bar{height:6px;background:rgba(255,255,255,.25)}
+.bar>div{height:100%;background:var(--accent);transition:width .4s}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+.book{perspective:1600px}
+.page{background:var(--card);border-radius:18px;box-shadow:0 6px 0 var(--tint),0 10px 30px rgba(0,0,0,.08);padding:22px;transform-origin:left center}
+.flip-next{animation:flipNext .45s ease}
+.flip-prev{animation:flipPrev .45s ease}
+@keyframes flipNext{from{transform:rotateY(-70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{from{transform:rotateY(70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.flip-next,.flip-prev{animation:none}}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.pnum{font-family:Fredoka,sans-serif;color:var(--main);font-weight:600;font-size:15px;margin-left:8px}
+.art{border-radius:14px;overflow:hidden;border:3px solid var(--main);margin:12px 0 14px;line-height:0}
+.art{background:var(--tint)}.art svg{width:100%;height:auto;max-height:38vh;display:block}
+.story p{margin:0 0 .85em}
+.g3 .story{font-size:21px;line-height:1.65}
+.g4 .story{font-size:18px;line-height:1.65}
+.vw{color:var(--vocab);font-weight:700;background:none;border:none;padding:0;font-size:inherit;border-bottom:2px dotted var(--vocab)}
+.tip{position:fixed;z-index:20;max-width:300px;background:#fff;border:2px solid var(--vocab);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--vocab)}
+.listen{background:var(--tint);border:none;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--main);margin-left:8px}
+.qpanel{background:var(--soft);border:2px dashed var(--accent);border-radius:16px;padding:16px 18px}
+.qpanel h2{font-family:Fredoka,sans-serif;font-size:19px;color:var(--main);margin:0 0 8px}
+.q{margin:14px 0 18px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.g3 .q .qt{font-size:18px}.g4 .q .qt{font-size:16.5px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--tint);border-radius:12px;padding:11px 14px;margin:7px 0;font-size:16px;color:var(--ink);min-height:48px}
+.g3 .opt{font-size:17px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--main);font-weight:700;display:grid;place-items:center}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--main);background:var(--tint)}
+.opt.sel .l{background:var(--main);color:#fff}
+textarea{width:100%;min-height:110px;border:2px solid var(--tint);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;color:var(--ink);resize:vertical;background:#fff}
+textarea:focus,input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.count{font-size:12px;color:#777;text-align:right}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--tint);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;z-index:6}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:600;min-height:50px}
+.btn.primary{background:var(--main);color:#fff}
+.btn.ghost{background:var(--tint);color:var(--main)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav[hidden]{display:none}
+.need{font-size:14px;color:var(--warn);text-align:center;flex:1}
+.start{max-width:640px;margin:0 auto;text-align:center}
+.start h2{font-family:Fredoka,sans-serif;font-size:34px;color:var(--main);margin:8px 0 2px}
+.start .sub{color:var(--accent);font-weight:600;margin-bottom:14px}
+.field{text-align:left;margin:14px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input{width:100%;font-size:18px;padding:12px;border:2px solid var(--tint);border-radius:12px;font-family:inherit}
+.how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;margin:14px 0}
+.how li{margin:4px 0}
+.review li{margin:6px 0}
+.done{text-align:center;max-width:620px;margin:0 auto}
+.done h2{font-family:Fredoka,sans-serif;color:var(--main);font-size:32px;margin:8px 0}
+.score{font-family:Fredoka,sans-serif;font-size:54px;color:var(--ok);margin:6px 0}
+.err{color:#b00020;font-weight:600}
+.small{font-size:13px;color:#666}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots span.on{background:#fff}
+.dots span.doneq{background:var(--accent)}
+.teach{margin-top:26px;border-top:2px dashed var(--tint);padding-top:12px}
+.tlink{background:none;border:none;color:#8a96a3;font-size:13px;text-decoration:underline}
+.tbox{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tbox input{font-size:20px;width:120px;padding:8px;border:2px solid var(--tint);border-radius:10px;text-align:center;letter-spacing:.2em;font-family:inherit}
+.report{text-align:left;max-width:900px;margin:0 auto}
+.report h2{font-family:Fredoka,sans-serif;color:var(--main);margin:4px 0}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 14px;flex:1;min-width:130px}
+.sum b{display:block;font-family:Fredoka,sans-serif;font-size:28px;color:var(--main)}
+.ri{border:2px solid var(--tint);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.ri.right{border-color:#9fd3ad;background:#f1faf3}.ri.wrong{border-color:#efb1a8;background:#fdf3f1}
+.ri .lab{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase}
+.ri .ans{margin-top:4px}.ri .key{margin-top:4px;color:#555;font-size:14px}
+.ri .mark{font-weight:700}.ri.right .mark{color:var(--ok)}.ri.wrong .mark{color:#b00020}
+@media print{.nav,.top,.noprint{display:none!important}.page{box-shadow:none}}
+.sel-row{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--tint);border-radius:12px;padding:10px 12px;margin:8px 0}
+.sel-row .d{flex:1;font-size:16px}.g3 .sel-row .d{font-size:17px}
+select{font-family:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--accent);border-radius:10px;background:#fff;color:var(--ink);min-width:150px}
+select.num{min-width:70px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.bank span{background:#fff;border:2px solid var(--accent);border-radius:99px;padding:3px 12px;color:var(--vocab);font-weight:600}
+.storylink{display:inline-block;margin:6px 0 2px;background:var(--tint);color:var(--main);font-weight:600;border-radius:99px;padding:8px 16px;text-decoration:none}
+.sec{max-width:860px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="top"><h1 id="ttl"></h1><div class="dots" id="dots"></div><div class="who" id="who"></div></div>
+<div class="bar"><div id="prog" style="width:0"></div></div>
+<main class="wrap" id="app"></main>
+<nav class="nav" id="nav" hidden>
+  <button class="btn ghost" id="back">&#8592; Back</button>
+  <div class="need" id="need"></div>
+  <button class="btn primary" id="next">Next &#8594;</button>
+</nav>
+<script>
+/* Standalone question set: no sign-in, nothing is sent to any server. Answers stay on the
+   student's device. After "Turn In" the student cannot change anything and sees no score.
+   The teacher types the teacher code on the finished screen to see the grade and every answer.
+   The answer key is locked with the teacher code, so it is not readable in the page source. */
+var QUIZ = {"id": "w17-g3-review", "grade": 3, "title": "The First World Cup", "part": "Whole Story Review", "covers": "This review is about the WHOLE text, Sections 1-14.", "story": "stories/first-world-cup-grade3.pdf", "theme": {"main": "#7a3b12", "accent": "#d98a1c", "soft": "#fbf6ec", "card": "#ffffff", "vocab": "#b03a2e", "ink": "#2d2419", "tint": "#f3e6cc"}, "vocab": ["collaboration", "determination", "apprehensive", "competitions", "competition", "intercepted", "intercepts", "intercept", "deflected", "sprawling", "technical", "symbiosis", "deflects", "deflect", "unity"], "sections": [{"chip": "Vocabulary", "title": "Vocabulary", "help": "Pick the word from the Word Bank that matches each meaning.", "bank": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"], "qs": [{"id": "v0", "type": "match", "q": "People joining together for the same goal", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v1", "type": "match", "q": "Spread out with arms and legs wide", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v2", "type": "match", "q": "A contest between people or teams", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v3", "type": "match", "q": "Worried that something bad might happen", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v4", "type": "match", "q": "Made a moving thing go a different way", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v5", "type": "match", "q": "Working together to get a job done", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v6", "type": "match", "q": "Stopped something on its way", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v7", "type": "match", "q": "About the basic skills needed for a sport", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v8", "type": "match", "q": "Two partners helping each other", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}, {"id": "v9", "type": "match", "q": "Not giving up; trying until you succeed", "options": ["collaboration", "symbiosis", "determination", "unity", "apprehensive", "technical", "deflected", "competition", "intercepted", "sprawling"]}]}, {"chip": "Multiple Choice", "title": "Multiple Choice", "help": "Pick the best answer.", "qs": [{"id": "m0", "type": "mc", "q": "What is the main idea of this text?", "options": ["Ships are slow", "Uruguay hosted and won it", "Leather balls are heavy", "Rain is bad for building"]}, {"id": "m1", "type": "mc", "q": "Which event happened FIRST?", "options": ["The Estadio Centenario opens", "Uruguay wins the 1928 Olympic gold", "Lucien Laurent scores", "Uruguay wins the final"]}, {"id": "m2", "type": "mc", "q": "Why was the trip hard for teams from Europe?", "options": ["It took about two weeks by ship", "They had to walk", "The ship had no deck", "It was too short"]}, {"id": "m3", "type": "mc", "q": "What did a goalkeeper often do after he deflected a shot?", "options": ["Ate lunch", "Landed sprawling on the grass", "Sailed home", "Changed the ball"]}, {"id": "m4", "type": "mc", "q": "What was the effect of the argument about the ball?", "options": ["The final was cancelled", "Each team's ball was used for one half", "Argentina went home", "A new stadium was built"]}, {"id": "m5", "type": "mc", "q": "What will happen in Uruguay, Argentina, and Paraguay in 2030?", "options": ["World Cup games return there", "The stadium will close", "Soccer will stop", "The Conte Verde will sail again"]}]}, {"chip": "Sequence", "title": "Sequence", "help": "Number the events 1 to 5 in the order they happened (1 = first).", "qs": [{"id": "s0", "type": "order", "q": "The Estadio Centenario opens."}, {"id": "s1", "type": "order", "q": "FIFA chooses Uruguay to host the World Cup."}, {"id": "s2", "type": "order", "q": "Uruguay wins the final 4 to 2."}, {"id": "s3", "type": "order", "q": "The Conte Verde reaches Uruguay."}, {"id": "s4", "type": "order", "q": "Argentina leads 2 to 1 at halftime."}]}, {"chip": "Short Answer", "title": "Short Answer", "help": "Answer in complete sentences. Use details from the text.", "qs": [{"id": "f0", "type": "fr", "q": "Explain how one event led to another: how did Uruguay winning the Olympics lead to the first World Cup being played there?"}, {"id": "f1", "type": "fr", "q": "Choose two problems from the text. For each, tell how it was solved."}, {"id": "f2", "type": "fr", "q": "The author says the World Cup can bring countries together. Use details from the text to explain this idea."}]}]};
+var LOCK = 'WyNm3Lm1/HNe4Dy9bSAECKMp0SZ5bgFR/jl181qx0nYotABon7TQnUGjQA1i74LG2YbSbTX5hu2gmt41oSzM8ftwJvA9gNUaOLEJwlGtoPHC4hTs3moVrjVblFXXlCd90wMZd+lyV4Xj4N/QNLz9X0Mdvj0BK3+WW2LFCJvVWgl0DSu4GvkobTTdMZBbQArMSkzRHvXbFMOvkHaS1HbMUqMaxKpp4JqkNBaA/dw8flJ9oorTOjxrIFGBzS//IUI/ci0bYP+5qtWMo1YlrwCmNt/zXAx17c/0nfnzbWnVxLBlAcdYocvb/yDxXxQd5D/7vGFBz2zLRbDPvbRzyCGfUEmjsQcVpNRCCJSMEDH/QxLVIbTtgafzMAcl+J2NFSu8rNGrxDzFwZuz4nDRkn4mUFgHnah8iRQsQkhda/QZc6MxZqTeAckF80x/wFMKdcUdMxvX96W/9P8dbzRhcFJtXxmoMHEJ/LMqd7OO0syjmkKVOkFJnerPo9TAkIUu3my1a2WvaNoBRU/nu01ZdD+BqulFKKA6TFa5973Lxucvju+2yjS6hiXjg2wsofCsNvlRIcV428aYY4YqsWOO2baSOlxH9l15AePEnE6XGXFCad7en/5mmGKOq/6y36ApNjvA5SMUfzzqLI/m7h1P5rkLdCOC5X4RHJ3mtIdy0oMguimcA1wfZtnrB/+zve33ZZzBUuPUl1+aeyjjbuuCJtlLJF3TOoWg+I2JciMXcZ29PGGxvpN6/DN+PpYglj1wRBi1ycJvW7hBzccANMEC9xLxktfT4InmyAWUQOSzinHUPsnzBTXeRwGT94ge657WjS8/d9nXGQ8zqNhW9nI8g3sYkqFccEwlvRxfGZZg2pVXADyQadLSkgJmztOVuJle5ahcOngh0ETv87wVi0JGW02ji6GNT0DIy8FZsNF3djFQRwuQefXlOIR+paPivGjdEf399opljgJ4r25LKdNs4hhwTpbgt6cVsu+uWFb2sPBrWc4Wm+hpL8wBlrFIJCNGsWpAronc/tmSSxPaV06UPOJypkbPYDTPl6PqOYCCScJ2GuOiTyCPaH5qyl+89hTAfCWKZf0X5fMCsuTb751NaiV5ZYTY3qsAMPapAmFgi3OJu13DrW2/hOmwEzECUjRyAQ==';
+var MIN_WORDS = QUIZ.grade === 3 ? 5 : 8;
+var KEY = 'quiz-' + QUIZ.id;
+function fresh(){ return {step: 0, name: '', klass: '', answers: {}, submitted: false, started: null, finished: null}; }
+var state = load() || fresh();
+var app = document.getElementById('app');
+var S = QUIZ.sections.length;  // steps: 0 start, 1..S sections, S+1 review, S+2 done
+var TEACHER = null, RESET_ARMED = false;
+
+document.body.className = 'g' + QUIZ.grade;
+var th = QUIZ.theme, rs = document.documentElement.style;
+['main','accent','soft','card','vocab','ink','tint'].forEach(function(k){ rs.setProperty('--' + k, th[k]); });
+document.title = QUIZ.title + ' - ' + QUIZ.part;
+document.getElementById('ttl').textContent = QUIZ.title + '  •  ' + QUIZ.part;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function words(s){ return (s || '').trim().split(/\s+/).filter(Boolean).length; }
+
+function fnv(str){ var b = unescape(encodeURIComponent(str)), h = 0x811c9dc5; for (var i = 0; i < b.length; i++) { h ^= b.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function stream(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) & 255; }; }
+function unlock(code){
+  try {
+    var raw = atob(LOCK), next = stream(fnv(String(code).trim() + '|' + QUIZ.id)), out = '';
+    for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ next());
+    var k = JSON.parse(decodeURIComponent(escape(out)));
+    return k && k.ok === 'quizkey' ? k : null;
+  } catch(e){ return null; }
+}
+
+function markVocab(t){
+  var h = esc(t);
+  QUIZ.vocab.forEach(function(w){
+    h = h.replace(new RegExp('\\b(' + w + ')\\b', 'gi'), '<b style="color:var(--vocab)">$1</b>');
+  });
+  return h;
+}
+function allQs(){ var o = []; QUIZ.sections.forEach(function(s){ o = o.concat(s.qs); }); return o; }
+function answered(q){
+  var a = state.answers[q.id];
+  if (q.type === 'fr') return words(a) >= MIN_WORDS;
+  return typeof a === 'number';
+}
+function num(q){ var n = 0, all = allQs(); for (var i = 0; i < all.length; i++) { n++; if (all[i].id === q.id) return n; } return n; }
+
+function qHTML(q){
+  var a = state.answers[q.id], n = num(q), h = '<div class="q" data-id="' + q.id + '">';
+  if (q.type === 'mc') {
+    h += '<div class="qt">' + n + '. ' + markVocab(q.q) + '</div>';
+    q.options.forEach(function(o, i){
+      h += '<button type="button" class="opt' + (a === i ? ' sel' : '') + '" data-q="' + q.id + '" data-i="' + i + '"><span class="l">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></button>';
+    });
+  } else if (q.type === 'match' || q.type === 'order') {
+    var opts = q.type === 'match' ? q.options : ['1', '2', '3', '4', '5'];
+    h += '<div class="sel-row"><div class="d">' + n + '. ' + esc(q.q) + '</div><select class="' + (q.type === 'order' ? 'num' : '') + '" data-s="' + q.id + '"><option value="">' + (q.type === 'match' ? 'Pick a word' : '#') + '</option>' +
+      opts.map(function(o, i){ return '<option value="' + i + '"' + (a === i ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></div>';
+  } else {
+    h += '<div class="qt">' + n + '. ' + markVocab(q.q) + '</div><textarea data-q="' + q.id + '" placeholder="Type your answer in complete sentences...">' + esc(a || '') + '</textarea>' +
+         '<div class="count" data-c="' + q.id + '"></div>';
+  }
+  return h + '</div>';
+}
+
+function render(dir){
+  if (state.submitted) state.step = S + 2;
+  var s = state.step, nav = document.getElementById('nav');
+  document.getElementById('who').textContent = state.name || '';
+  refreshTop();
+  var dots = '';
+  for (var i = 1; i <= S; i++) dots += '<span class="' + (i === s ? 'on' : (QUIZ.sections[i - 1].qs.every(answered) ? 'doneq' : '')) + '"></span>';
+  document.getElementById('dots').innerHTML = s === 0 || s === S + 2 ? '' : dots;
+  var cls = 'page' + (dir ? (dir > 0 ? ' flip-next' : ' flip-prev') : '');
+  if (s === 0) { nav.hidden = true; app.innerHTML = '<div class="page">' + startHTML() + '</div>'; bindStart(); return; }
+  if (s === S + 2) { nav.hidden = true; app.innerHTML = '<div class="book"><div class="' + cls + '">' + (TEACHER ? reportHTML() : doneHTML()) + '</div></div>'; bindDone(); window.scrollTo(0, 0); return; }
+  nav.hidden = false;
+  var body;
+  if (s <= S) {
+    var sec = QUIZ.sections[s - 1];
+    body = '<div class="sec"><span class="chip">' + esc(sec.chip) + '</span><span class="pnum">Part ' + (s) + ' of ' + S + '</span>' +
+      '<div class="qpanel" style="margin-top:10px"><h2>' + esc(sec.title) + '</h2><div class="small">' + esc(sec.help) + '</div>' +
+      (sec.bank ? '<div class="bank">' + sec.bank.map(function(w){ return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '') +
+      sec.qs.map(qHTML).join('') + '</div>' +
+      '<p class="small" style="margin-top:12px">Need to check the text? <a class="storylink" href="' + esc(QUIZ.story) + '" target="_blank" rel="noopener">&#128214; Open the story</a></p></div>';
+  } else {
+    body = reviewHTML();
+  }
+  app.innerHTML = '<div class="book"><div class="' + cls + '">' + body + '</div></div>';
+  bindPage(); updateNav(); window.scrollTo(0, 0);
+}
+
+function startHTML(){
+  return '<div class="start"><h2>' + esc(QUIZ.title) + '</h2><div class="sub">' + esc(QUIZ.part) + '  •  Grade ' + QUIZ.grade + '</div>' +
+    '<p>' + esc(QUIZ.covers) + '</p>' +
+    '<a class="storylink" href="' + esc(QUIZ.story) + '" target="_blank" rel="noopener">&#128214; Open the story</a>' +
+    (state.name ? '<p>Welcome back, <b>' + esc(state.name) + '</b>!</p>' :
+    '<div class="field"><label for="nm">Your first and last name</label><input id="nm" autocomplete="off" maxlength="60"></div>' +
+    '<div class="field"><label for="kl">Your class or teacher (optional)</label><input id="kl" autocomplete="off" maxlength="40"></div>') +
+    '<ul class="how"><li>Answer every question in each part before you go on.</li><li>You can open the story at any time to look back at the text.</li>' +
+    '<li>Written answers need complete sentences (at least ' + MIN_WORDS + ' words).</li>' +
+    '<li>At the end, press <b>Turn In</b>. You only get <b>one try</b>, so check your answers first.</li></ul>' +
+    '<div class="err" id="serr"></div><button class="btn primary" id="go">' + (state.started ? 'Keep going' : 'Start') + ' &#8594;</button></div>';
+}
+function bindStart(){
+  var go = document.getElementById('go'), err = document.getElementById('serr');
+  go.onclick = function(){
+    if (!state.name) {
+      var nm = document.getElementById('nm').value.trim().replace(/\s+/g, ' ');
+      if (nm.split(' ').length < 2 || nm.length < 4) { err.textContent = 'Please type your first and last name.'; return; }
+      state.name = nm; state.klass = document.getElementById('kl').value.trim();
+    }
+    state.started = state.started || new Date().toISOString();
+    if (!state.step || state.step < 1) state.step = 1;
+    save(); render(1);
+  };
+}
+
+function missingList(){
+  var out = [];
+  QUIZ.sections.forEach(function(sec){ sec.qs.forEach(function(q){ if (!answered(q)) out.push(sec.title + ', question ' + num(q)); }); });
+  return out;
+}
+function reviewHTML(){
+  var missing = missingList();
+  var h = '<div class="start"><h2>Ready to turn in?</h2><p>Name: <b>' + esc(state.name) + '</b>' + (state.klass ? '  •  Class: <b>' + esc(state.klass) + '</b>' : '') + '</p>';
+  if (missing.length) h += '<div class="how"><b>Finish these first:</b><ul class="review">' + missing.map(function(m){ return '<li>' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+  else h += '<p>You answered every question. Press <b>Back</b> to check your answers.</p><p><b>Remember:</b> you only get one try. After you press <b>Turn In</b>, you cannot change your answers.</p>';
+  return h + '</div>';
+}
+function fmt(d){ try { return new Date(d).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch(e){ return ''; } }
+function doneHTML(){
+  return '<div class="done"><h2>Turned in! Great job, ' + esc(state.name.split(' ')[0]) + '!</h2>' +
+    '<p>Your answers are saved on this device. Show this screen to your teacher.</p>' +
+    '<p class="small">Turned in ' + esc(fmt(state.finished)) + '. You only get one try, so this assignment is finished.</p>' +
+    '<div class="teach noprint"><button class="tlink" id="tShow" type="button">Teacher</button>' +
+    '<div class="tbox" id="tBox" hidden><input id="tCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Teacher code">' +
+    '<button class="btn primary" id="tGo" type="button">Show grade</button></div><div class="err" id="tErr"></div></div></div>';
+}
+function optText(q, i){
+  if (typeof i !== 'number') return '(no answer)';
+  return q.type === 'mc' ? 'ABCD'[i] + '. ' + q.options[i] : q.type === 'match' ? q.options[i] : String(i + 1);
+}
+function gradeIt(){
+  var right = 0, total = 0;
+  allQs().forEach(function(q){ if (q.type !== 'fr') { total++; if (state.answers[q.id] === TEACHER.auto[q.id]) right++; } });
+  return {right: right, total: total};
+}
+function reportHTML(){
+  var g = gradeIt(), pct = g.total ? Math.round(g.right / g.total * 100) : 0;
+  var mins = state.started && state.finished ? Math.max(1, Math.round((new Date(state.finished) - new Date(state.started)) / 60000)) : '';
+  var nfr = allQs().filter(function(q){ return q.type === 'fr'; }).length;
+  var h = '<div class="report"><h2>' + esc(state.name) + '</h2><div class="small">' + (state.klass ? esc(state.klass) + '  •  ' : '') +
+    esc(QUIZ.title) + ', ' + esc(QUIZ.part) + ', Grade ' + QUIZ.grade + '  •  Turned in ' + esc(fmt(state.finished)) + (mins ? '  •  ' + mins + ' min' : '') + '</div>' +
+    '<div class="sum"><div>Auto-graded<b>' + g.right + ' / ' + g.total + '</b></div><div>Grade<b>' + pct + '%</b></div>' +
+    '<div>Written answers<b>' + nfr + '</b>to read below</div></div>';
+  QUIZ.sections.forEach(function(sec){
+    h += '<h3 style="font-family:Fredoka,sans-serif;color:var(--main);margin:16px 0 4px">' + esc(sec.title) + '</h3>';
+    sec.qs.forEach(function(q){
+      var a = state.answers[q.id], n = num(q);
+      if (q.type !== 'fr') {
+        var ok = a === TEACHER.auto[q.id];
+        h += '<div class="ri ' + (ok ? 'right' : 'wrong') + '"><div class="lab">Question ' + n + '</div><div>' + esc(q.q) + '</div>' +
+          '<div class="ans"><span class="mark">' + (ok ? '&#10004; ' : '&#10008; ') + '</span>' + esc(optText(q, a)) + '</div>' +
+          (ok ? '' : '<div class="key">Correct answer: ' + esc(optText(q, TEACHER.auto[q.id])) + '</div>') + '</div>';
+      } else {
+        h += '<div class="ri"><div class="lab">Question ' + n + ' (written)</div><div>' + esc(q.q) + '</div>' +
+          '<div class="ans"><b>Student:</b> ' + esc(a || '(no answer)') + '</div>' +
+          '<div class="key"><b>Sample answer:</b> ' + esc(TEACHER.sample[q.id] || '') + '</div></div>';
+      }
+    });
+  });
+  return h + '<div class="tbox noprint" style="justify-content:flex-start;margin-top:16px">' +
+    '<button class="btn primary" id="tHide" type="button">Hide grade</button>' +
+    '<button class="btn ghost" id="tReset" type="button">' + (RESET_ARMED ? 'Press again to erase and let the student retake' : 'Let this student retake') + '</button></div></div>';
+}
+function bindDone(){
+  var show = document.getElementById('tShow');
+  if (show) {
+    var box = document.getElementById('tBox'), inp = document.getElementById('tCode'), err = document.getElementById('tErr');
+    show.onclick = function(){ box.hidden = !box.hidden; if (!box.hidden) inp.focus(); };
+    var tryIt = function(){
+      var k = unlock(inp.value);
+      if (!k) { err.textContent = 'That code is not right.'; inp.value = ''; return; }
+      TEACHER = k; RESET_ARMED = false; render();
+    };
+    document.getElementById('tGo').onclick = tryIt;
+    inp.onkeydown = function(e){ if (e.key === 'Enter') tryIt(); };
+  }
+  var hide = document.getElementById('tHide');
+  if (hide) hide.onclick = function(){ TEACHER = null; RESET_ARMED = false; render(); };
+  var reset = document.getElementById('tReset');
+  if (reset) reset.onclick = function(){
+    if (!RESET_ARMED) { RESET_ARMED = true; render(); return; }
+    TEACHER = null; RESET_ARMED = false; state = fresh(); save(); render();
+  };
+}
+function bindPage(){
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'), function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-q');
+      state.answers[id] = +b.getAttribute('data-i'); save();
+      Array.prototype.forEach.call(app.querySelectorAll('.opt[data-q="' + id + '"]'), function(o){ o.classList.toggle('sel', o === b); });
+      updateNav(); refreshTop();
+    };
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('select'), function(sel){
+    sel.onchange = function(){
+      var id = sel.getAttribute('data-s');
+      if (sel.value === '') delete state.answers[id]; else state.answers[id] = +sel.value;
+      save(); updateNav(); refreshTop();
+    };
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('textarea'), function(t){
+    var id = t.getAttribute('data-q'), c = app.querySelector('[data-c="' + id + '"]');
+    var upd = function(){ var n = words(t.value); c.textContent = n < MIN_WORDS ? 'Write at least ' + MIN_WORDS + ' words (' + n + ' so far)' : n + ' words ✔'; };
+    t.oninput = function(){ state.answers[id] = t.value; save(); upd(); updateNav(); refreshTop(); };
+    upd();
+  });
+}
+function refreshTop(){
+  var all = allQs(), done = all.filter(answered).length;
+  document.getElementById('prog').style.width = (state.step === 0 ? 0 : done / all.length * 100) + '%';
+}
+function updateNav(){
+  var s = state.step, next = document.getElementById('next'), need = document.getElementById('need');
+  document.getElementById('back').disabled = s <= 1;
+  if (s <= S) {
+    var ok = QUIZ.sections[s - 1].qs.every(answered);
+    next.disabled = !ok;
+    next.innerHTML = s < S ? 'Next part &#8594;' : 'Review &#8594;';
+    need.textContent = ok ? '' : 'Answer every question in this part to keep going.';
+  } else {
+    next.disabled = !allQs().every(answered);
+    next.innerHTML = 'Turn In &#10004;';
+    need.textContent = '';
+  }
+}
+document.getElementById('back').onclick = function(){ if (state.step > 1 && !state.submitted) { state.step--; save(); render(-1); } };
+document.getElementById('next').onclick = function(){
+  var s = state.step;
+  if (state.submitted) return;
+  if (s <= S) { if (!QUIZ.sections[s - 1].qs.every(answered)) return; state.step++; save(); render(1); return; }
+  if (!allQs().every(answered)) return;
+  state.submitted = true; state.finished = new Date().toISOString(); state.step = S + 2; save(); render(1);
+};
+window.addEventListener('storage', function(e){ if (e.key === KEY) { state = load() || fresh(); render(); } });
+render();
+</script>
+</body>
+</html>
