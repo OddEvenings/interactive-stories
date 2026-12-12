@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--main:#16406b;--accent:#3d8fc6;--soft:#eef4fa;--card:#fff;--vocab:#c2412d;--ink:#1c2733;--tint:#dce8f4;--ok:#1f7a3a;--warn:#b5651d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soft);color:var(--ink);font-family:Poppins,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.top h1{font-family:Fredoka,Poppins,sans-serif;font-size:20px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who{font-size:13px;opacity:.9}
+.bar{height:6px;background:rgba(255,255,255,.25)}
+.bar>div{height:100%;background:var(--accent);transition:width .4s}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+.book{perspective:1600px}
+.page{background:var(--card);border-radius:18px;box-shadow:0 6px 0 var(--tint),0 10px 30px rgba(0,0,0,.08);padding:22px;transform-origin:left center}
+.flip-next{animation:flipNext .45s ease}
+.flip-prev{animation:flipPrev .45s ease}
+@keyframes flipNext{from{transform:rotateY(-70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{from{transform:rotateY(70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.flip-next,.flip-prev{animation:none}}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.pnum{font-family:Fredoka,sans-serif;color:var(--main);font-weight:600;font-size:15px;margin-left:8px}
+.art{border-radius:14px;overflow:hidden;border:3px solid var(--main);margin:12px 0 14px;line-height:0}
+.art{background:var(--tint)}.art svg{width:100%;height:auto;max-height:38vh;display:block}
+.story p{margin:0 0 .85em}
+.g3 .story{font-size:21px;line-height:1.65}
+.g4 .story{font-size:18px;line-height:1.65}
+.vw{color:var(--vocab);font-weight:700;background:none;border:none;padding:0;font-size:inherit;border-bottom:2px dotted var(--vocab)}
+.tip{position:fixed;z-index:20;max-width:300px;background:#fff;border:2px solid var(--vocab);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--vocab)}
+.listen{background:var(--tint);border:none;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--main);margin-left:8px}
+.qpanel{background:var(--soft);border:2px dashed var(--accent);border-radius:16px;padding:16px 18px}
+.qpanel h2{font-family:Fredoka,sans-serif;font-size:19px;color:var(--main);margin:0 0 8px}
+.q{margin:14px 0 18px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.g3 .q .qt{font-size:18px}.g4 .q .qt{font-size:16.5px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--tint);border-radius:12px;padding:11px 14px;margin:7px 0;font-size:16px;color:var(--ink);min-height:48px}
+.g3 .opt{font-size:17px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--main);font-weight:700;display:grid;place-items:center}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--main);background:var(--tint)}
+.opt.sel .l{background:var(--main);color:#fff}
+textarea{width:100%;min-height:110px;border:2px solid var(--tint);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;color:var(--ink);resize:vertical;background:#fff}
+textarea:focus,input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.count{font-size:12px;color:#777;text-align:right}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--tint);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;z-index:6}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:600;min-height:50px}
+.btn.primary{background:var(--main);color:#fff}
+.btn.ghost{background:var(--tint);color:var(--main)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav[hidden]{display:none}
+.need{font-size:14px;color:var(--warn);text-align:center;flex:1}
+.start{max-width:640px;margin:0 auto;text-align:center}
+.start h2{font-family:Fredoka,sans-serif;font-size:34px;color:var(--main);margin:8px 0 2px}
+.start .sub{color:var(--accent);font-weight:600;margin-bottom:14px}
+.field{text-align:left;margin:14px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input{width:100%;font-size:18px;padding:12px;border:2px solid var(--tint);border-radius:12px;font-family:inherit}
+.how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;margin:14px 0}
+.how li{margin:4px 0}
+.review li{margin:6px 0}
+.done{text-align:center;max-width:620px;margin:0 auto}
+.done h2{font-family:Fredoka,sans-serif;color:var(--main);font-size:32px;margin:8px 0}
+.score{font-family:Fredoka,sans-serif;font-size:54px;color:var(--ok);margin:6px 0}
+.err{color:#b00020;font-weight:600}
+.small{font-size:13px;color:#666}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots span.on{background:#fff}
+.dots span.doneq{background:var(--accent)}
+.teach{margin-top:26px;border-top:2px dashed var(--tint);padding-top:12px}
+.tlink{background:none;border:none;color:#8a96a3;font-size:13px;text-decoration:underline}
+.tbox{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tbox input{font-size:20px;width:120px;padding:8px;border:2px solid var(--tint);border-radius:10px;text-align:center;letter-spacing:.2em;font-family:inherit}
+.report{text-align:left;max-width:900px;margin:0 auto}
+.report h2{font-family:Fredoka,sans-serif;color:var(--main);margin:4px 0}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 14px;flex:1;min-width:130px}
+.sum b{display:block;font-family:Fredoka,sans-serif;font-size:28px;color:var(--main)}
+.ri{border:2px solid var(--tint);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.ri.right{border-color:#9fd3ad;background:#f1faf3}.ri.wrong{border-color:#efb1a8;background:#fdf3f1}
+.ri .lab{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase}
+.ri .ans{margin-top:4px}.ri .key{margin-top:4px;color:#555;font-size:14px}
+.ri .mark{font-weight:700}.ri.right .mark{color:var(--ok)}.ri.wrong .mark{color:#b00020}
+@media print{.nav,.top,.noprint{display:none!important}.page{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="top"><h1 id="ttl"></h1><div class="dots" id="dots"></div><div class="who" id="who"></div></div>
+<div class="bar"><div id="prog" style="width:0"></div></div>
+<main class="wrap" id="app"></main>
+<nav class="nav" id="nav" hidden>
+  <button class="btn ghost" id="back">&#8592; Back</button>
+  <div class="need" id="need"></div>
+  <button class="btn primary" id="next">Next page &#8594;</button>
+</nav>
+<script>
+/* Standalone story reader: no sign-in and no internet connection to any server.
+   Answers stay on the student's device. After "Turn In" the student cannot change anything
+   and does not see a score. The teacher types the teacher code on the finished screen to see
+   the score and every answer. The answer key is locked with the teacher code. */
+var BOOK = {"grade": 3, "title": "The Mystery of the Missing Lunchbox", "subtitle": "A Mystery Story", "theme": {"main": "#7a3b12", "accent": "#d98a1c", "soft": "#fbf6ec", "card": "#ffffff", "vocab": "#b03a2e", "ink": "#2d2419", "tint": "#f3e6cc"}, "vocab": {}, "pages": [{"skill": "Characters and Setting", "text": "Every morning, Leo put his lunchbox on the shelf in Room 8. It was blue, with a yellow star sticker on the lid.\n\nToday his dad had packed his favorite lunch: a cheese sandwich, apple slices, and two oatmeal cookies.\n\nLeo could not wait for lunchtime!", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#f6ecd9\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#c8a77a\" /><rect x=\"270\" y=\"30\" width=\"90\" height=\"70\" rx=\"0\" fill=\"#9fd0ee\" /><circle cx=\"337.5\" cy=\"51\" r=\"10\" fill=\"#fff6c9\"/><rect x=\"313\" y=\"30\" width=\"4\" height=\"70\" rx=\"0\" fill=\"#fff\" /><rect x=\"270\" y=\"63\" width=\"90\" height=\"4\" rx=\"0\" fill=\"#fff\" /><rect x=\"270\" y=\"30\" width=\"90\" height=\"70\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><rect x=\"20\" y=\"18\" width=\"200\" height=\"24\" rx=\"3\" fill=\"#2f6b4f\" /><text x=\"120\" y=\"36\" font-size=\"15\" fill=\"#fff\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">ROOM 8</text><rect x=\"20\" y=\"120\" width=\"230\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"26\" y=\"128\" width=\"6\" height=\"14\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"238\" y=\"128\" width=\"6\" height=\"14\" rx=\"0\" fill=\"#6b4423\" /><path d=\"M48 77 q12 -16.74 24 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"30\" y=\"77\" width=\"60\" height=\"37.2\" rx=\"8\" fill=\"#d9534f\" /><rect x=\"30\" y=\"87.416\" width=\"60\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"56.4\" y=\"84.44\" width=\"7.2\" height=\"5.952\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M118 77 q12 -16.74 24 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"100\" y=\"77\" width=\"60\" height=\"37.2\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"100\" y=\"87.416\" width=\"60\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"126.4\" y=\"84.44\" width=\"7.2\" height=\"5.952\" rx=\"2\" fill=\"#d9d9d9\" /><polygon points=\"114.4,92.9 116.3,97.4 121.2,97.8 117.5,101.1 118.6,105.9 114.4,103.3 110.2,105.9 111.3,101.1 107.6,97.8 112.5,97.4\" fill=\"#f5c518\" stroke=\"#c99a00\" stroke-width=\"1\"/><path d=\"M188 77 q12 -16.74 24 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"170\" y=\"77\" width=\"60\" height=\"37.2\" rx=\"8\" fill=\"#5cb85c\" /><rect x=\"170\" y=\"87.416\" width=\"60\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"196.4\" y=\"84.44\" width=\"7.2\" height=\"5.952\" rx=\"2\" fill=\"#d9d9d9\" /><rect x=\"290\" y=\"130\" width=\"80\" height=\"40\" rx=\"3\" fill=\"#9a6a3c\" /><rect x=\"296\" y=\"170\" width=\"6\" height=\"0\" rx=\"0\" fill=\"#000\" /></svg>", "qs": [{"id": "p1a", "type": "mc", "q": "Where does Leo put his lunchbox every morning?", "options": ["In the lunchroom", "In his backpack", "On the shelf in Room 8", "Under his desk"]}, {"id": "p1b", "type": "mc", "q": "How can you tell which lunchbox is Leo's?", "options": ["It is the biggest one", "It is blue with a yellow star sticker", "It has a green handle", "It is red with his name on it"]}]}, {"skill": "Story Problem", "text": "At lunchtime, Leo ran to the shelf. His lunchbox was gone!\n\nThere was one blue lunchbox left, but it had no star on the lid. Leo opened it. Inside was a peanut butter sandwich and a banana.\n\n\"This is not my lunch,\" Leo said. \"Where did my lunchbox go?\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#f6ecd9\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#c8a77a\" /><rect x=\"30\" y=\"120\" width=\"300\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"36\" y=\"128\" width=\"6\" height=\"14\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"318\" y=\"128\" width=\"6\" height=\"14\" rx=\"0\" fill=\"#6b4423\" /><path d=\"M63 77 q12 -16.74 24 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"45\" y=\"77\" width=\"60\" height=\"37.2\" rx=\"8\" fill=\"#d9534f\" /><rect x=\"45\" y=\"87.416\" width=\"60\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"71.4\" y=\"84.44\" width=\"7.2\" height=\"5.952\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M133 77 q12 -16.74 24 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"115\" y=\"77\" width=\"60\" height=\"37.2\" rx=\"8\" fill=\"#5cb85c\" /><rect x=\"115\" y=\"87.416\" width=\"60\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"141.4\" y=\"84.44\" width=\"7.2\" height=\"5.952\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M273 77 q12 -16.74 24 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"255\" y=\"77\" width=\"60\" height=\"37.2\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"255\" y=\"87.416\" width=\"60\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"281.4\" y=\"84.44\" width=\"7.2\" height=\"5.952\" rx=\"2\" fill=\"#d9d9d9\" /><rect x=\"186\" y=\"80\" width=\"56\" height=\"37\" rx=\"8\" fill=\"none\" stroke=\"#d98a1c\" stroke-width=\"3\" stroke-dasharray=\"6 5\"/><text x=\"214\" y=\"108\" font-size=\"30\" fill=\"#d98a1c\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">?</text><text x=\"285\" y=\"66\" font-size=\"13\" fill=\"#7a3b12\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">no star?</text></svg>", "qs": [{"id": "p2a", "type": "mc", "q": "What is the problem in this part of the story?", "options": ["The lunchroom is closed", "Leo spilled his lunch", "Leo's lunchbox is missing", "Leo forgot his lunch at home"]}, {"id": "p2b", "type": "mc", "q": "How does Leo know the lunchbox on the shelf is not his?", "options": ["It is a different color", "It has another name on it", "It has no star, and the food inside is different", "It is empty"]}]}, {"skill": "Characters", "text": "Leo's best friend, Sam, pulled a small notebook out of his pocket.\n\n\"Let's be detectives,\" Sam said. \"Detectives look for clues.\"\n\nFirst, they wrote down what they knew. The lunchbox was on the shelf in the morning. At lunchtime, it was gone.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#f3e6cc\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#f3e6cc\" /><rect x=\"0\" y=\"150\" width=\"400\" height=\"70\" rx=\"0\" fill=\"#b98a55\" /><rect x=\"124\" y=\"44\" width=\"160\" height=\"115\" rx=\"4\" fill=\"#00000022\" /><rect x=\"120\" y=\"40\" width=\"160\" height=\"115\" rx=\"4\" fill=\"#fffdf4\" /><rect x=\"120\" y=\"40\" width=\"160\" height=\"10\" rx=\"4\" fill=\"#e2574c\" /><rect x=\"128\" y=\"62\" width=\"144\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"128\" y=\"73\" width=\"144\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"128\" y=\"84\" width=\"144\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"128\" y=\"95\" width=\"144\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"128\" y=\"106\" width=\"144\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"128\" y=\"117\" width=\"144\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><text x=\"130\" y=\"71\" font-size=\"9.5\" fill=\"#28324a\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">WHAT WE KNOW:</text><text x=\"130\" y=\"84\" font-size=\"9.5\" fill=\"#28324a\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">- on the shelf in the morning</text><text x=\"130\" y=\"97\" font-size=\"9.5\" fill=\"#28324a\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">- gone at lunchtime</text><text x=\"130\" y=\"110\" font-size=\"9.5\" fill=\"#28324a\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">- clues: ?</text><line x1=\"335.4\" y1=\"85.4\" x2=\"357.4\" y2=\"107.4\" stroke=\"#6b4423\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"320\" cy=\"70\" r=\"22\" fill=\"#d6effa\" fill-opacity=\".7\" stroke=\"#555\" stroke-width=\"5\"/><line x1=\"60\" y1=\"150\" x2=\"110\" y2=\"120\" stroke=\"#f0b429\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M108 121 l8 -5 l-3 9 z\" fill=\"#333\"/></svg>", "qs": [{"id": "p3a", "type": "mc", "q": "What does Sam want to do?", "options": ["Buy a new lunch", "Be detectives and look for clues", "Go outside to play", "Tell the principal"]}, {"id": "p3b", "type": "mc", "q": "What do the boys do FIRST?", "options": ["They look in the trash can", "They call Leo's dad", "They write down what they already know", "They ask the whole class"]}]}, {"skill": "Clue 1", "text": "The boys looked all around the shelf. Under it, Sam found something small and yellow.\n\n\"My star sticker!\" Leo said. \"It was old and a little loose.\"\n\nSam wrote it down. \"Clue number one. Someone grabbed your lunchbox in a hurry, and the sticker fell off.\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#f6ecd9\" /><rect x=\"40\" y=\"60\" width=\"320\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"46\" y=\"68\" width=\"6\" height=\"14\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"348\" y=\"68\" width=\"6\" height=\"14\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"0\" y=\"140\" width=\"400\" height=\"80\" rx=\"0\" fill=\"#c8a77a\" /><ellipse cx=\"200\" cy=\"170\" rx=\"140\" ry=\"40\" fill=\"#00000014\"/><polygon points=\"200.0,142.0 206.9,158.5 224.7,160.0 211.1,171.6 215.3,189.0 200.0,179.7 184.7,189.0 188.9,171.6 175.3,160.0 193.1,158.5\" fill=\"#f5c518\" stroke=\"#c99a00\" stroke-width=\"1\"/><line x1=\"232.2\" y1=\"200.2\" x2=\"278.2\" y2=\"246.2\" stroke=\"#6b4423\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"200\" cy=\"168\" r=\"46\" fill=\"#d6effa\" fill-opacity=\".25\" stroke=\"#555\" stroke-width=\"5\"/><text x=\"330\" y=\"120\" font-size=\"16\" fill=\"#7a3b12\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">clue #1</text></svg>", "qs": [{"id": "p4a", "type": "mc", "q": "What clue do the boys find under the shelf?", "options": ["Leo's yellow star sticker", "A lost glove", "A muddy footprint", "A cookie crumb"]}, {"id": "p4b", "type": "mc", "q": "Why does Sam think someone was in a hurry?", "options": ["Someone left a note", "The sticker fell off when the lunchbox was grabbed fast", "The shelf was broken", "The door was left open"]}]}, {"skill": "Clue 2", "text": "Next, Sam looked closely at the plain blue lunchbox. It had the same zipper, the same handle, and the same size as Leo's.\n\n\"Clue number two,\" Sam said. \"Someone has a lunchbox just like yours. Without the star, they look the same!\"\n\n\"Maybe someone took mine by mistake,\" Leo said.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#eef4fa\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#c8a77a\" /><rect x=\"60\" y=\"150\" width=\"280\" height=\"10\" rx=\"0\" fill=\"#8b5a2b\" /><path d=\"M107 96 q18 -25.11 36 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"80\" y=\"96\" width=\"90\" height=\"55.8\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"80\" y=\"111.624\" width=\"90\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"119.6\" y=\"107.16\" width=\"10.8\" height=\"8.928\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M257 96 q18 -25.11 36 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"230\" y=\"96\" width=\"90\" height=\"55.8\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"230\" y=\"111.624\" width=\"90\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"269.6\" y=\"107.16\" width=\"10.8\" height=\"8.928\" rx=\"2\" fill=\"#d9d9d9\" /><text x=\"200\" y=\"130\" font-size=\"40\" fill=\"#7a3b12\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">=</text><text x=\"200\" y=\"40\" font-size=\"15\" fill=\"#16406b\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Same zipper. Same handle. Same size.</text><text x=\"200\" y=\"200\" font-size=\"16\" fill=\"#7a3b12\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">clue #2</text></svg>", "qs": [{"id": "p5a", "type": "mc", "q": "What does Sam notice about the plain blue lunchbox?", "options": ["It is much bigger than Leo's", "It has a hole in it", "It belongs to the teacher", "It looks just like Leo's lunchbox"]}, {"id": "p5b", "type": "mc", "q": "What does Leo think might have happened?", "options": ["It fell out the window", "Someone took his lunchbox by mistake", "His dad took it home", "Someone ate his lunch on purpose"]}]}, {"skill": "Clue 3", "text": "The boys went to their teacher, Mr. Brooks. \"Did anyone leave the room in a hurry this morning?\" Leo asked.\n\nMr. Brooks thought for a moment. \"Yes. Owen left at ten o'clock for a dentist visit. His mom was waiting, so he grabbed his things very fast.\"\n\nSam wrote it down. \"Clue number three!\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#f6ecd9\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#c8a77a\" /><circle cx=\"110\" cy=\"75\" r=\"46\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"4\"/><line x1=\"110.0\" y1=\"38.2\" x2=\"110.0\" y2=\"32.7\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"128.4\" y1=\"43.1\" x2=\"131.2\" y2=\"38.3\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"141.9\" y1=\"56.6\" x2=\"146.7\" y2=\"53.8\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"146.8\" y1=\"75.0\" x2=\"152.3\" y2=\"75.0\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"141.9\" y1=\"93.4\" x2=\"146.7\" y2=\"96.2\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"128.4\" y1=\"106.9\" x2=\"131.2\" y2=\"111.7\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"110.0\" y1=\"111.8\" x2=\"110.0\" y2=\"117.3\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"91.6\" y1=\"106.9\" x2=\"88.8\" y2=\"111.7\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"78.1\" y1=\"93.4\" x2=\"73.3\" y2=\"96.2\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"73.2\" y1=\"75.0\" x2=\"67.7\" y2=\"75.0\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"78.1\" y1=\"56.6\" x2=\"73.3\" y2=\"53.8\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"91.6\" y1=\"43.1\" x2=\"88.8\" y2=\"38.3\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"110\" y1=\"75\" x2=\"90.1\" y2=\"63.5\" stroke=\"#222\" stroke-width=\"4\" stroke-linecap=\"round\"/><line x1=\"110\" y1=\"75\" x2=\"110.0\" y2=\"40.5\" stroke=\"#222\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"110\" cy=\"75\" r=\"3\" fill=\"#222\"/><rect x=\"250\" y=\"50\" width=\"60\" height=\"120\" rx=\"3\" fill=\"#a8743f\" /><circle cx=\"300\" cy=\"110\" r=\"4\" fill=\"#f0c040\"/><rect x=\"260\" y=\"62\" width=\"40\" height=\"30\" rx=\"2\" fill=\"#cfe6f5\" /><rect x=\"200\" y=\"150\" width=\"160\" height=\"20\" rx=\"0\" fill=\"#8b5a2b\" /><text x=\"110\" y=\"150\" font-size=\"18\" fill=\"#7a3b12\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">10:00</text><text x=\"330\" y=\"40\" font-size=\"16\" fill=\"#7a3b12\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">clue #3</text><path d=\"M320 120 l30 0 m-10 -8 l10 8 l-10 8\" stroke=\"#d98a1c\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "qs": [{"id": "p6a", "type": "mc", "q": "Who left the room in a hurry?", "options": ["Sam", "Mr. Brooks", "Leo's dad", "Owen"]}, {"id": "p6b", "type": "mc", "q": "Why did Owen leave the classroom?", "options": ["He felt sick", "He was going to the library", "He was going to lunch early", "He had a dentist visit"]}]}, {"skill": "Making a Prediction", "text": "Sam looked at all three clues in his notebook.\n\n\"Owen was in a hurry. Owen's lunchbox looks just like yours. And your sticker fell off when someone grabbed it fast,\" he said. \"I think Owen took your lunchbox by mistake!\"\n\n\"But how can we be sure?\" Leo asked.\n\n\"We wait,\" said Sam.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#fbf6ec\" /><rect x=\"20\" y=\"30\" width=\"110\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#d98a1c\" stroke-width=\"3\"/><rect x=\"145\" y=\"30\" width=\"110\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#d98a1c\" stroke-width=\"3\"/><rect x=\"270\" y=\"30\" width=\"110\" height=\"110\" rx=\"10\" fill=\"#fff\" stroke=\"#d98a1c\" stroke-width=\"3\"/><polygon points=\"75.0,54.0 81.9,70.5 99.7,72.0 86.1,83.6 90.3,101.0 75.0,91.7 59.7,101.0 63.9,83.6 50.3,72.0 68.1,70.5\" fill=\"#f5c518\" stroke=\"#c99a00\" stroke-width=\"1\"/><path d=\"M181 62 q14 -19.53 28 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"160\" y=\"62\" width=\"70\" height=\"43.4\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"160\" y=\"74.152\" width=\"70\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"190.8\" y=\"70.68\" width=\"8.4\" height=\"6.944\" rx=\"2\" fill=\"#d9d9d9\" /><circle cx=\"325\" cy=\"82\" r=\"34\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"4\"/><line x1=\"325.0\" y1=\"54.8\" x2=\"325.0\" y2=\"50.7\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"338.6\" y1=\"58.4\" x2=\"340.6\" y2=\"54.9\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"348.6\" y1=\"68.4\" x2=\"352.1\" y2=\"66.4\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"352.2\" y1=\"82.0\" x2=\"356.3\" y2=\"82.0\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"348.6\" y1=\"95.6\" x2=\"352.1\" y2=\"97.6\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"338.6\" y1=\"105.6\" x2=\"340.6\" y2=\"109.1\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"325.0\" y1=\"109.2\" x2=\"325.0\" y2=\"113.3\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"311.4\" y1=\"105.6\" x2=\"309.4\" y2=\"109.1\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"301.4\" y1=\"95.6\" x2=\"297.9\" y2=\"97.6\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"297.8\" y1=\"82.0\" x2=\"293.7\" y2=\"82.0\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"301.4\" y1=\"68.4\" x2=\"297.9\" y2=\"66.4\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"311.4\" y1=\"58.4\" x2=\"309.4\" y2=\"54.9\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"325\" y1=\"82\" x2=\"310.3\" y2=\"73.5\" stroke=\"#222\" stroke-width=\"4\" stroke-linecap=\"round\"/><line x1=\"325\" y1=\"82\" x2=\"325.0\" y2=\"56.5\" stroke=\"#222\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"325\" cy=\"82\" r=\"3\" fill=\"#222\"/><text x=\"75\" y=\"128\" font-size=\"11\" fill=\"#2d2419\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">sticker fell</text><text x=\"195\" y=\"128\" font-size=\"11\" fill=\"#2d2419\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">same lunchbox</text><text x=\"325\" y=\"128\" font-size=\"11\" fill=\"#2d2419\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">in a hurry</text><text x=\"140\" y=\"92\" font-size=\"26\" fill=\"#7a3b12\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">+</text><text x=\"265\" y=\"92\" font-size=\"26\" fill=\"#7a3b12\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">+</text><text x=\"200\" y=\"185\" font-size=\"28\" fill=\"#7a3b12\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Fredoka,Poppins,sans-serif\">= OWEN?</text></svg>", "qs": [{"id": "p7a", "type": "mc", "q": "What does Sam think happened?", "options": ["Mr. Brooks moved the lunchbox", "Owen took Leo's lunchbox by mistake", "Owen hid the lunchbox as a joke", "Leo never brought his lunchbox"]}, {"id": "p7b", "type": "mc", "q": "How did Sam figure this out?", "options": ["He put all three clues together", "Owen told him", "He saw Owen take it", "He guessed without any clues"]}]}, {"skill": "Solving the Mystery", "text": "Just before lunch ended, Owen walked back into the room. He was holding a plain blue lunchbox.\n\n\"I think I took the wrong one,\" Owen said. \"My mom opened it in the car and found a cheese sandwich and oatmeal cookies. That is not my lunch!\"\n\nLeo smiled. \"That is MY lunch!\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#f6ecd9\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#c8a77a\" /><rect x=\"40\" y=\"50\" width=\"70\" height=\"120\" rx=\"3\" fill=\"#a8743f\" /><circle cx=\"100\" cy=\"110\" r=\"4\" fill=\"#f0c040\"/><rect x=\"50\" y=\"62\" width=\"50\" height=\"30\" rx=\"2\" fill=\"#cfe6f5\" /><rect x=\"160\" y=\"140\" width=\"200\" height=\"12\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"170\" y=\"152\" width=\"8\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"342\" y=\"152\" width=\"8\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"205\" y=\"72\" width=\"110\" height=\"68.2\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"205\" y=\"91.096\" width=\"110\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"253.4\" y=\"85.64\" width=\"13.2\" height=\"10.912\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M210 70 l90 0 l-10 -30 l-70 0 z\" fill=\"#2a5a96\"/><rect x=\"225\" y=\"82\" width=\"70\" height=\"50\" rx=\"4\" fill=\"#fffbe8\" /><path d=\"M232 115 l45 0 l-22.5 -27 z\" fill=\"#e9c27a\"/><path d=\"M235.6 112.3 l37.8 0\" stroke=\"#f5d142\" stroke-width=\"3.6\"/><circle cx=\"278\" cy=\"100\" r=\"9\" fill=\"#c98b4a\"/><circle cx=\"274.4\" cy=\"97.3\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"280.7\" cy=\"98.2\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"278\" cy=\"103.15\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"281.6\" cy=\"103.6\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"285\" cy=\"118\" r=\"8\" fill=\"#c98b4a\"/><circle cx=\"281.8\" cy=\"115.6\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"287.4\" cy=\"116.4\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"285\" cy=\"120.8\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"288.2\" cy=\"121.2\" r=\"1.8\" fill=\"#6b3f1d\"/></svg>", "qs": [{"id": "p8a", "type": "mc", "q": "What does Owen bring back?", "options": ["A new star sticker", "His own lunchbox", "Leo's lunchbox", "A note from the dentist"]}, {"id": "p8b", "type": "mc", "q": "Which detail proves the lunchbox belongs to Leo?", "options": ["It has a cheese sandwich and oatmeal cookies inside", "It is blue", "It has a zipper", "Owen found it in the car"]}]}, {"skill": "Character Feelings", "text": "The boys traded lunchboxes.\n\n\"I am sorry, Leo,\" Owen said. \"I was in such a hurry.\"\n\n\"It's okay,\" said Leo. \"It was an easy mistake. Our lunchboxes look the same!\"\n\nThere were only a few minutes left, so the three boys sat together and ate as fast as they could.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#fff4e0\" /><rect x=\"0\" y=\"0\" width=\"400\" height=\"30\" rx=\"0\" fill=\"#f3c98b\" /><rect x=\"30\" y=\"120\" width=\"340\" height=\"14\" rx=\"0\" fill=\"#a8743f\" /><rect x=\"50\" y=\"134\" width=\"10\" height=\"50\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"340\" y=\"134\" width=\"10\" height=\"50\" rx=\"0\" fill=\"#6b4423\" /><path d=\"M76 72 q14 -19.53 28 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"55\" y=\"72\" width=\"70\" height=\"43.4\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"55\" y=\"84.152\" width=\"70\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"85.8\" y=\"80.68\" width=\"8.4\" height=\"6.944\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M186 72 q14 -19.53 28 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"165\" y=\"72\" width=\"70\" height=\"43.4\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"165\" y=\"84.152\" width=\"70\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"195.8\" y=\"80.68\" width=\"8.4\" height=\"6.944\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M296 72 q14 -19.53 28 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"275\" y=\"72\" width=\"70\" height=\"43.4\" rx=\"8\" fill=\"#e0913b\" /><rect x=\"275\" y=\"84.152\" width=\"70\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"305.8\" y=\"80.68\" width=\"8.4\" height=\"6.944\" rx=\"2\" fill=\"#d9d9d9\" /><path d=\"M70 118 l35 0 l-17.5 -21 z\" fill=\"#e9c27a\"/><path d=\"M72.8 115.9 l29.4 0\" stroke=\"#f5d142\" stroke-width=\"2.8\"/><path d=\"M180 117 q12 -18 24 0 z\" fill=\"#fff3d6\" stroke=\"#d93b3b\" stroke-width=\"3\"/><circle cx=\"214\" cy=\"112\" r=\"7\" fill=\"#c98b4a\"/><circle cx=\"211.2\" cy=\"109.9\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"216.1\" cy=\"110.6\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"214\" cy=\"114.45\" r=\"1.8\" fill=\"#6b3f1d\"/><circle cx=\"216.8\" cy=\"114.8\" r=\"1.8\" fill=\"#6b3f1d\"/><path d=\"M290 118 l35 0 l-17.5 -21 z\" fill=\"#e9c27a\"/><path d=\"M292.8 115.9 l29.4 0\" stroke=\"#f5d142\" stroke-width=\"2.8\"/><text x=\"200\" y=\"205\" font-size=\"15\" fill=\"#7a3b12\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Lunch together</text></svg>", "qs": [{"id": "p9a", "type": "mc", "q": "How does Leo act when Owen says sorry?", "options": ["He is angry and yells", "He tells Mr. Brooks", "He walks away", "He is kind and forgiving"]}, {"id": "p9b", "type": "mc", "q": "Why does Leo say it was an easy mistake?", "options": ["The two lunchboxes look the same", "The shelf was dark", "Owen cannot see well", "Owen did not have a lunchbox"]}]}, {"skill": "Story Ending", "text": "After school, Leo wrote his name on the lid in big black letters. Then he taped the yellow star back on.\n\n\"Now no one will mix it up again,\" he said.\n\nSam closed his notebook. \"Case closed!\"\n\nLeo laughed. \"Next time, I get to be the detective!\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#fbf6ec\" /><rect x=\"0\" y=\"160\" width=\"400\" height=\"60\" rx=\"0\" fill=\"#c8a77a\" /><path d=\"M164 40 q36 -50.22 72 0\" stroke=\"#24466e\" stroke-width=\"5\" fill=\"none\"/><rect x=\"110\" y=\"40\" width=\"180\" height=\"111.6\" rx=\"8\" fill=\"#3d7cc9\" /><rect x=\"110\" y=\"71.248\" width=\"180\" height=\"3\" rx=\"0\" fill=\"#2a5a96\" /><rect x=\"189.2\" y=\"62.32\" width=\"21.6\" height=\"17.856\" rx=\"2\" fill=\"#d9d9d9\" /><polygon points=\"153.2,87.6 158.9,101.3 173.7,102.5 162.4,112.2 165.9,126.7 153.2,118.9 140.5,126.7 144.0,112.2 132.7,102.5 147.5,101.3\" fill=\"#f5c518\" stroke=\"#c99a00\" stroke-width=\"1\"/><text x=\"218\" y=\"124.816\" font-size=\"36\" fill=\"#111\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">LEO</text><rect x=\"140\" y=\"102\" width=\"40\" height=\"8\" rx=\"1\" fill=\"#ffffffaa\" transform=\"rotate(-20 160 106)\"/><text x=\"330\" y=\"195\" font-size=\"18\" fill=\"#7a3b12\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Fredoka,Poppins,sans-serif\">Case closed!</text><line x1=\"40\" y1=\"190\" x2=\"95\" y2=\"150\" stroke=\"#222\" stroke-width=\"9\" stroke-linecap=\"round\"/></svg>", "qs": [{"id": "p10a", "type": "mc", "q": "What does Leo do so his lunchbox will not get mixed up again?", "options": ["He writes his name on it and tapes the star back on", "He keeps it in his desk", "He buys a new red lunchbox", "He stops bringing lunch"]}, {"id": "p10b", "type": "mc", "q": "What does \"Case closed\" mean in this story?", "options": ["The notebook is full", "School is over", "The lunchbox is shut", "The mystery is solved"]}]}], "final": [{"id": "f1", "type": "fr", "q": "How did Leo and Sam solve the mystery? Tell about at least TWO clues they used."}, {"id": "f2", "type": "fr", "q": "How did Leo act when Owen brought back the lunchbox? What does this tell you about Leo?"}, {"id": "f3", "type": "fr", "q": "At the end, Leo writes his name on his lunchbox. Do you think this is a good idea? Explain why or why not."}]};
+var LOCK = 'JTJD2yp9hEWpvgHGjCPXKCc7Ki1RJ29VgIRWT9fxF01nw56LyrL55HrodTG0tdKyk308uof9MbDiOqv+v2Dn8IiCaKaNJmTfKTcFfh43UOzTkdP80h+87zupYYmqppSA2IiH0PuinfeqHPhbCJH1XEG4vGdhehA7OY2UEjYmp4U7FbQaTtywzGidQYhU0uOC/j6D7EbuQHL/cfpbo7kdZqpUdsyIPxYzS0B0N3kijzuVgIomqqfvQDc4ArjR2ZvCUVdaJuMrCWqNbvTIswsaPHZ1BMAV1xwHbPrLlExb3kf56Z14+sLYGrPXYvj4BRMKHp+wgyNH1o0+4IWk+dLyCVfgJXuE7S0heBDlbER2LTQzk3uw+cot17/7rRfT0wZ7+4KprtxOjpeUeDGGQ3AjobflARObiDo/awerUB7usKUUdzc+UcGT87cxwPXC8Uojq0EwHVu/3Th15ppVbKoe1V9QSeeCikWcGhwRuG1ucJl3gFA1waIerpSMMeMwDsurPPlVThERAH04x44BAVJFtRSXuOcYvhMsB85OlFJ8lIpAIlflRcDDHRtNjn6R8/lp7ZVYH3lcK4PDaFPqlyskGKM0KsLHRABq9hKDur4Ew0DILl6gX41rpcx4kwQjUGBeqNrJcu+w7M3iiYodm5ElbGOc9/B4Fwvb4WGl2JXgQyYsnE1KPtu6i684sc5yqK61tuqex1HdUX7VV2iIXdKmWjQG85ovxfrjHInN1gQSaLMy4szD4vm8kpuN9hNxfksteFZ7cQfDhaMKhfCI59Je+xpEP1egw15dqTtEE35r8taP57zcyhLc/8SkO9bmzBYebDSqJp0ts1VNb/xy7hRShzNfuvHllTXXyVIDISsjZdANRfLeEs4UNzs8oliJ6n0i1izFVGF0lWndxhLCXt9lvab/r43EB09TzSt0VnW9acePIjgGfuj+Ygaf5+3r7iCS1SYWOp8fT6utr9VWFEvZJZ3myHWpyO0uvGrVJFp9/X8Ia2L7CLV5quvZEMPjpOL301w3p+3PcrmOR0VLfq/OdOULOAP8e3WZsyw=';
+var MIN_WORDS = BOOK.grade === 3 ? 4 : 8;
+var KEY = 'storybook-' + BOOK.grade + '-' + BOOK.title;
+function fresh(){ return {step: 0, name: '', klass: '', answers: {}, submitted: false, started: null, finished: null}; }
+var state = load() || fresh();
+var app = document.getElementById('app');
+var N = BOOK.pages.length;           // story pages
+// steps: 0 = start, 1..N = pages, N+1 = final questions, N+2 = review/turn in, N+3 = done
+var TEACHER = null;                  // unlocked answer key while the teacher view is open
+var RESET_ARMED = false;
+
+document.body.className = 'g' + BOOK.grade;
+var th = BOOK.theme, rs = document.documentElement.style;
+['main','accent','soft','card','vocab','ink','tint'].forEach(function(k){ rs.setProperty('--' + k, th[k]); });
+document.title = BOOK.title + ' - Grade ' + BOOK.grade;
+document.getElementById('ttl').textContent = BOOK.title + '  •  Grade ' + BOOK.grade;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function words(s){ return (s || '').trim().split(/\s+/).filter(Boolean).length; }
+
+// ----- answer key lock -----
+function fnv(str){ var b = unescape(encodeURIComponent(str)), h = 0x811c9dc5; for (var i = 0; i < b.length; i++) { h ^= b.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function stream(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) & 255; }; }
+function unlock(code){
+  try {
+    var raw = atob(LOCK), next = stream(fnv(String(code).trim() + '|' + BOOK.title)), out = '';
+    for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ next());
+    var k = JSON.parse(decodeURIComponent(escape(out)));
+    return k && k.ok === 'storykey' ? k : null;
+  } catch(e){ return null; }
+}
+
+function markVocab(text){
+  var h = esc(text);
+  Object.keys(BOOK.vocab).forEach(function(w){
+    var re = new RegExp('\\b(' + w + '(?:s|ed)?)\\b', 'gi');
+    h = h.replace(re, '<button type="button" class="vw" data-w="' + w + '">$1</button>');
+  });
+  return h.split('\n\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
+}
+
+function qHTML(q, n){
+  var a = state.answers[q.id], h = '<div class="q" data-id="' + q.id + '"><div class="qt">' + n + '. ' + esc(q.q) + '</div>';
+  if (q.type === 'mc') {
+    q.options.forEach(function(o, i){
+      h += '<button type="button" class="opt' + (a === i ? ' sel' : '') + '" data-q="' + q.id + '" data-i="' + i + '"><span class="l">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></button>';
+    });
+  } else {
+    h += '<textarea data-q="' + q.id + '" placeholder="Type your answer in complete sentences...">' + esc(a || '') + '</textarea>' +
+         '<div class="count" data-c="' + q.id + '"></div>';
+  }
+  return h + '</div>';
+}
+
+function answered(q){
+  var a = state.answers[q.id];
+  return q.type === 'mc' ? typeof a === 'number' : words(a) >= MIN_WORDS;
+}
+function qsFor(step){ return step >= 1 && step <= N ? BOOK.pages[step - 1].qs : step === N + 1 ? BOOK.final : []; }
+function allQs(){ var out = []; BOOK.pages.forEach(function(p){ out = out.concat(p.qs); }); return out.concat(BOOK.final); }
+function labels(){
+  var out = [];
+  BOOK.pages.forEach(function(p, i){ p.qs.forEach(function(q, k){ out.push({q: q, label: 'Page ' + (i + 1) + ', question ' + (k + 1)}); }); });
+  BOOK.final.forEach(function(q, k){ out.push({q: q, label: 'Short response, question ' + (k + 1)}); });
+  return out;
+}
+
+function render(dir){
+  if (state.submitted) state.step = N + 3;
+  var s = state.step, nav = document.getElementById('nav');
+  document.getElementById('who').textContent = state.name ? state.name : '';
+  var total = allQs().length, done = allQs().filter(answered).length;
+  document.getElementById('prog').style.width = (s === 0 ? 0 : Math.min(100, done / total * 100)) + '%';
+  var dots = '';
+  for (var i = 1; i <= N + 1; i++) dots += '<span class="' + (i === s ? 'on' : (qsFor(i).every(answered) ? 'doneq' : '')) + '"></span>';
+  document.getElementById('dots').innerHTML = s === 0 || s === N + 3 ? '' : dots;
+  var cls = 'page' + (dir ? (dir > 0 ? ' flip-next' : ' flip-prev') : '');
+  if (s === 0) { nav.hidden = true; app.innerHTML = startHTML(); bindStart(); return; }
+  if (s === N + 3) { nav.hidden = true; app.innerHTML = '<div class="book"><div class="' + cls + '">' + (TEACHER ? reportHTML() : doneHTML()) + '</div></div>'; bindDone(); window.scrollTo(0, 0); return; }
+  nav.hidden = false;
+  var body;
+  if (s <= N) {
+    var p = BOOK.pages[s - 1], n = 0;
+    body = '<div class="grid"><section><span class="chip">' + esc(p.skill) + '</span><span class="pnum">Page ' + s + ' of ' + N + '</span>' +
+      '<button class="listen" id="listen" type="button">&#128264; Listen</button>' +
+      '<div class="art">' + p.art + '</div><div class="story">' + markVocab(p.text) + '</div></section>' +
+      '<section class="qpanel"><h2>Read &amp; Respond</h2><div class="small">Read the page, then choose the best answer.</div>' +
+      p.qs.map(function(q){ return qHTML(q, ++n); }).join('') + '</section></div>';
+  } else if (s === N + 1) {
+    var m = 0;
+    body = '<div class="qpanel" style="max-width:820px;margin:0 auto"><h2>Short Response</h2>' +
+      '<div class="small">You finished the story! Answer these questions about the WHOLE story in complete sentences. You can go back and reread any page.</div>' +
+      BOOK.final.map(function(q){ return qHTML(q, ++m); }).join('') + '</div>';
+  } else {
+    body = reviewHTML();
+  }
+  app.innerHTML = '<div class="book"><div class="' + cls + '">' + body + '</div></div>';
+  bindPage();
+  updateNav();
+  window.scrollTo(0, 0);
+}
+
+function startHTML(){
+  var p = BOOK.pages[0];
+  return '<div class="page start"><div class="art">' + p.art + '</div><h2>' + esc(BOOK.title) + '</h2>' +
+    '<div class="sub">' + esc(BOOK.subtitle) + '  •  Grade ' + BOOK.grade + '</div>' +
+    (state.name ? '<p>Welcome back, <b>' + esc(state.name) + '</b>!</p>' :
+    '<div class="field"><label for="nm">Your first and last name</label><input id="nm" autocomplete="off" maxlength="60"></div>' +
+    '<div class="field"><label for="kl">Your class or teacher (optional)</label><input id="kl" autocomplete="off" maxlength="40"></div>') +
+    '<ul class="how"><li>Read each page, then answer the questions next to it.</li><li>You must answer every question before you can turn the page.</li>' +
+    '<li>Press <b>Listen</b> if you want the page read to you.</li><li>At the end, answer 3 short response questions about the whole story and press <b>Turn In</b>.</li>' +
+    '<li>You only get <b>one try</b>. After you turn it in, you cannot change your answers.</li></ul>' +
+    '<div class="err" id="serr"></div><button class="btn primary" id="go">' + (state.started ? 'Keep reading' : 'Start reading') + ' &#8594;</button></div>';
+}
+function bindStart(){
+  var go = document.getElementById('go'), err = document.getElementById('serr');
+  go.onclick = function(){
+    if (!state.name) {
+      var nm = document.getElementById('nm').value.trim().replace(/\s+/g, ' ');
+      if (nm.split(' ').length < 2 || nm.length < 4) { err.textContent = 'Please type your first and last name.'; return; }
+      state.name = nm; state.klass = document.getElementById('kl').value.trim();
+    }
+    state.started = state.started || new Date().toISOString();
+    if (!state.step || state.step < 1) state.step = 1;
+    save(); render(1);
+  };
+}
+
+function reviewHTML(){
+  var missing = labels().filter(function(x){ return !answered(x.q); }).map(function(x){ return x.label; });
+  var h = '<div class="start"><h2>Ready to turn in?</h2><p>Name: <b>' + esc(state.name) + '</b>' + (state.klass ? '  •  Class: <b>' + esc(state.klass) + '</b>' : '') + '</p>';
+  if (missing.length) h += '<div class="how"><b>Finish these first:</b><ul class="review">' + missing.map(function(m){ return '<li>' + m + '</li>'; }).join('') + '</ul></div>';
+  else h += '<p>You answered every question. You can press <b>Back</b> to check your answers.</p><p><b>Remember:</b> you only get one try. After you press <b>Turn In</b>, you cannot change your answers.</p>';
+  return h + '</div>';
+}
+
+function fmt(d){ try { return new Date(d).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch(e){ return ''; } }
+
+function doneHTML(){
+  return '<div class="done"><h2>Turned in! Great job, ' + esc(state.name.split(' ')[0]) + '!</h2>' +
+    '<p>Your answers are saved on this device. <b>Bring this device to school</b> and show this screen to your teacher.</p>' +
+    '<p class="small">Turned in ' + esc(fmt(state.finished)) + '. You only get one try, so this story is finished.</p>' +
+    '<div class="teach noprint"><button class="tlink" id="tShow" type="button">Teacher</button>' +
+    '<div class="tbox" id="tBox" hidden><input id="tCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Teacher code">' +
+    '<button class="btn primary" id="tGo" type="button">Show score</button></div><div class="err" id="tErr"></div></div></div>';
+}
+
+function grade(){
+  var right = 0, total = 0;
+  allQs().forEach(function(q){ if (q.type === 'mc') { total++; if (state.answers[q.id] === TEACHER.mc[q.id]) right++; } });
+  return {right: right, total: total};
+}
+function reportHTML(){
+  var g = grade(), pct = g.total ? Math.round(g.right / g.total * 100) : 0;
+  var mins = state.started && state.finished ? Math.max(1, Math.round((new Date(state.finished) - new Date(state.started)) / 60000)) : '';
+  var h = '<div class="report"><h2>' + esc(state.name) + '</h2><div class="small">' + (state.klass ? esc(state.klass) + '  •  ' : '') +
+    esc(BOOK.title) + ', Grade ' + BOOK.grade + '  •  Turned in ' + esc(fmt(state.finished)) + (mins ? '  •  ' + mins + ' min' : '') + '</div>' +
+    '<div class="sum"><div>Multiple choice<b>' + g.right + ' / ' + g.total + '</b></div><div>Percent<b>' + pct + '%</b></div>' +
+    '<div>Written answers<b>' + allQs().filter(function(q){ return q.type === 'fr'; }).length + '</b>to read below</div></div>';
+  labels().forEach(function(x){
+    var q = x.q, a = state.answers[q.id];
+    if (q.type === 'mc') {
+      var ok = a === TEACHER.mc[q.id];
+      h += '<div class="ri ' + (ok ? 'right' : 'wrong') + '"><div class="lab">' + x.label + '</div><div>' + esc(q.q) + '</div>' +
+        '<div class="ans"><span class="mark">' + (ok ? '&#10004; ' : '&#10008; ') + '</span>' + (typeof a === 'number' ? esc('ABCD'[a] + '. ' + q.options[a]) : '(no answer)') + '</div>' +
+        (ok ? '' : '<div class="key">Correct answer: ' + esc('ABCD'[TEACHER.mc[q.id]] + '. ' + q.options[TEACHER.mc[q.id]]) + '</div>') + '</div>';
+    } else {
+      h += '<div class="ri"><div class="lab">' + x.label + ' (written)</div><div>' + esc(q.q) + '</div>' +
+        '<div class="ans"><b>Student:</b> ' + esc(a || '(no answer)') + '</div>' +
+        '<div class="key"><b>Sample answer:</b> ' + esc(TEACHER.sample[q.id] || '') + '</div></div>';
+    }
+  });
+  return h + '<div class="tbox noprint" style="justify-content:flex-start;margin-top:16px">' +
+    '<button class="btn primary" id="tHide" type="button">Hide score</button>' +
+    '<button class="btn ghost" id="tReset" type="button">' + (RESET_ARMED ? 'Press again to erase and let the student retake' : 'Let this student retake') + '</button></div></div>';
+}
+function bindDone(){
+  var show = document.getElementById('tShow');
+  if (show) {
+    var box = document.getElementById('tBox'), inp = document.getElementById('tCode'), err = document.getElementById('tErr');
+    show.onclick = function(){ box.hidden = !box.hidden; if (!box.hidden) inp.focus(); };
+    var tryIt = function(){
+      var k = unlock(inp.value);
+      if (!k) { err.textContent = 'That code is not right.'; inp.value = ''; return; }
+      TEACHER = k; RESET_ARMED = false; render();
+    };
+    document.getElementById('tGo').onclick = tryIt;
+    inp.onkeydown = function(e){ if (e.key === 'Enter') tryIt(); };
+  }
+  var hide = document.getElementById('tHide');
+  if (hide) hide.onclick = function(){ TEACHER = null; RESET_ARMED = false; render(); };
+  var reset = document.getElementById('tReset');
+  if (reset) reset.onclick = function(){
+    if (!RESET_ARMED) { RESET_ARMED = true; render(); return; }
+    TEACHER = null; RESET_ARMED = false; state = fresh(); save(); render();
+  };
+}
+
+function bindPage(){
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'), function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-q');
+      state.answers[id] = +b.getAttribute('data-i'); save();
+      Array.prototype.forEach.call(app.querySelectorAll('.opt[data-q="' + id + '"]'), function(o){ o.classList.toggle('sel', o === b); });
+      updateNav(); refreshTop();
+    };
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('textarea'), function(t){
+    var id = t.getAttribute('data-q');
+    var c = app.querySelector('[data-c="' + id + '"]');
+    var upd = function(){ var n = words(t.value); c.textContent = n < MIN_WORDS ? 'Write at least ' + MIN_WORDS + ' words (' + n + ' so far)' : n + ' words ✔'; };
+    t.oninput = function(){ state.answers[id] = t.value; save(); upd(); updateNav(); refreshTop(); };
+    upd();
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('.vw'), function(b){
+    b.onclick = function(e){ e.stopPropagation(); showTip(b); };
+  });
+  var l = document.getElementById('listen');
+  if (l) l.onclick = function(){
+    if (!('speechSynthesis' in window)) return;
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); l.innerHTML = '&#128264; Listen'; return; }
+    var u = new SpeechSynthesisUtterance(BOOK.pages[state.step - 1].text.replace(/\n\n/g, ' '));
+    u.rate = BOOK.grade === 3 ? 0.85 : 0.95; u.onend = function(){ l.innerHTML = '&#128264; Listen'; };
+    speechSynthesis.speak(u); l.innerHTML = '&#9632; Stop';
+  };
+}
+function refreshTop(){
+  var total = allQs().length, done = allQs().filter(answered).length;
+  document.getElementById('prog').style.width = (done / total * 100) + '%';
+}
+var tip;
+function showTip(b){
+  hideTip();
+  var w = b.getAttribute('data-w');
+  tip = document.createElement('div'); tip.className = 'tip';
+  tip.innerHTML = '<b>' + esc(w) + '</b>: ' + esc(BOOK.vocab[w]);
+  document.body.appendChild(tip);
+  var r = b.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left)) + 'px';
+  tip.style.top = (r.bottom + 8 + tip.offsetHeight > window.innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px';
+}
+function hideTip(){ if (tip) { tip.remove(); tip = null; } }
+document.addEventListener('click', hideTip);
+window.addEventListener('scroll', hideTip);
+
+function updateNav(){
+  var s = state.step, next = document.getElementById('next'), need = document.getElementById('need');
+  document.getElementById('back').disabled = s <= 1;
+  if (s <= N + 1) {
+    var ok = qsFor(s).every(answered);
+    next.disabled = !ok;
+    next.innerHTML = s < N ? 'Next page &#8594;' : (s === N ? 'Final questions &#8594;' : 'Review &#8594;');
+    need.textContent = ok ? '' : 'Answer all the questions on this page to keep going.';
+  } else {
+    next.disabled = !allQs().every(answered);
+    next.innerHTML = 'Turn In &#10004;';
+    need.textContent = '';
+  }
+}
+
+document.getElementById('back').onclick = function(){ if (state.step > 1 && !state.submitted) { state.step--; save(); render(-1); } };
+document.getElementById('next').onclick = function(){
+  var s = state.step;
+  if (state.submitted) return;
+  if (s <= N + 1) { if (!qsFor(s).every(answered)) return; state.step++; save(); render(1); return; }
+  if (!allQs().every(answered)) return;
+  state.submitted = true; state.finished = new Date().toISOString(); state.step = N + 3; save(); render(1);
+};
+document.addEventListener('keydown', function(e){
+  if (/TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight' && !document.getElementById('next').disabled && state.step > 0 && state.step <= N + 1) document.getElementById('next').click();
+  if (e.key === 'ArrowLeft' && state.step > 1 && state.step <= N + 2) document.getElementById('back').click();
+});
+// If the story is open in two tabs, keep them in step so a turned-in story stays locked.
+window.addEventListener('storage', function(e){ if (e.key === KEY) { state = load() || fresh(); render(); } });
+
+render();
+</script>
+</body>
+</html>

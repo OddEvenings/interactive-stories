@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--main:#16406b;--accent:#3d8fc6;--soft:#eef4fa;--card:#fff;--vocab:#c2412d;--ink:#1c2733;--tint:#dce8f4;--ok:#1f7a3a;--warn:#b5651d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soft);color:var(--ink);font-family:Poppins,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.top h1{font-family:Fredoka,Poppins,sans-serif;font-size:20px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who{font-size:13px;opacity:.9}
+.bar{height:6px;background:rgba(255,255,255,.25)}
+.bar>div{height:100%;background:var(--accent);transition:width .4s}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+.book{perspective:1600px}
+.page{background:var(--card);border-radius:18px;box-shadow:0 6px 0 var(--tint),0 10px 30px rgba(0,0,0,.08);padding:22px;transform-origin:left center}
+.flip-next{animation:flipNext .45s ease}
+.flip-prev{animation:flipPrev .45s ease}
+@keyframes flipNext{from{transform:rotateY(-70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{from{transform:rotateY(70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.flip-next,.flip-prev{animation:none}}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.pnum{font-family:Fredoka,sans-serif;color:var(--main);font-weight:600;font-size:15px;margin-left:8px}
+.art{border-radius:14px;overflow:hidden;border:3px solid var(--main);margin:12px 0 14px;line-height:0}
+.art{background:var(--tint)}.art svg{width:100%;height:auto;max-height:38vh;display:block}
+.story p{margin:0 0 .85em}
+.g3 .story{font-size:21px;line-height:1.65}
+.g4 .story{font-size:18px;line-height:1.65}
+.vw{color:var(--vocab);font-weight:700;background:none;border:none;padding:0;font-size:inherit;border-bottom:2px dotted var(--vocab)}
+.tip{position:fixed;z-index:20;max-width:300px;background:#fff;border:2px solid var(--vocab);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--vocab)}
+.listen{background:var(--tint);border:none;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--main);margin-left:8px}
+.qpanel{background:var(--soft);border:2px dashed var(--accent);border-radius:16px;padding:16px 18px}
+.qpanel h2{font-family:Fredoka,sans-serif;font-size:19px;color:var(--main);margin:0 0 8px}
+.q{margin:14px 0 18px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.g3 .q .qt{font-size:18px}.g4 .q .qt{font-size:16.5px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--tint);border-radius:12px;padding:11px 14px;margin:7px 0;font-size:16px;color:var(--ink);min-height:48px}
+.g3 .opt{font-size:17px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--main);font-weight:700;display:grid;place-items:center}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--main);background:var(--tint)}
+.opt.sel .l{background:var(--main);color:#fff}
+textarea{width:100%;min-height:110px;border:2px solid var(--tint);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;color:var(--ink);resize:vertical;background:#fff}
+textarea:focus,input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.count{font-size:12px;color:#777;text-align:right}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--tint);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;z-index:6}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:600;min-height:50px}
+.btn.primary{background:var(--main);color:#fff}
+.btn.ghost{background:var(--tint);color:var(--main)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav[hidden]{display:none}
+.need{font-size:14px;color:var(--warn);text-align:center;flex:1}
+.start{max-width:640px;margin:0 auto;text-align:center}
+.start h2{font-family:Fredoka,sans-serif;font-size:34px;color:var(--main);margin:8px 0 2px}
+.start .sub{color:var(--accent);font-weight:600;margin-bottom:14px}
+.field{text-align:left;margin:14px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input{width:100%;font-size:18px;padding:12px;border:2px solid var(--tint);border-radius:12px;font-family:inherit}
+.how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;margin:14px 0}
+.how li{margin:4px 0}
+.review li{margin:6px 0}
+.done{text-align:center;max-width:620px;margin:0 auto}
+.done h2{font-family:Fredoka,sans-serif;color:var(--main);font-size:32px;margin:8px 0}
+.score{font-family:Fredoka,sans-serif;font-size:54px;color:var(--ok);margin:6px 0}
+.err{color:#b00020;font-weight:600}
+.small{font-size:13px;color:#666}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots span.on{background:#fff}
+.dots span.doneq{background:var(--accent)}
+.teach{margin-top:26px;border-top:2px dashed var(--tint);padding-top:12px}
+.tlink{background:none;border:none;color:#8a96a3;font-size:13px;text-decoration:underline}
+.tbox{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tbox input{font-size:20px;width:120px;padding:8px;border:2px solid var(--tint);border-radius:10px;text-align:center;letter-spacing:.2em;font-family:inherit}
+.report{text-align:left;max-width:900px;margin:0 auto}
+.report h2{font-family:Fredoka,sans-serif;color:var(--main);margin:4px 0}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 14px;flex:1;min-width:130px}
+.sum b{display:block;font-family:Fredoka,sans-serif;font-size:28px;color:var(--main)}
+.ri{border:2px solid var(--tint);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.ri.right{border-color:#9fd3ad;background:#f1faf3}.ri.wrong{border-color:#efb1a8;background:#fdf3f1}
+.ri .lab{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase}
+.ri .ans{margin-top:4px}.ri .key{margin-top:4px;color:#555;font-size:14px}
+.ri .mark{font-weight:700}.ri.right .mark{color:var(--ok)}.ri.wrong .mark{color:#b00020}
+@media print{.nav,.top,.noprint{display:none!important}.page{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="top"><h1 id="ttl"></h1><div class="dots" id="dots"></div><div class="who" id="who"></div></div>
+<div class="bar"><div id="prog" style="width:0"></div></div>
+<main class="wrap" id="app"></main>
+<nav class="nav" id="nav" hidden>
+  <button class="btn ghost" id="back">&#8592; Back</button>
+  <div class="need" id="need"></div>
+  <button class="btn primary" id="next">Next page &#8594;</button>
+</nav>
+<script>
+/* Standalone story reader: no sign-in and no internet connection to any server.
+   Answers stay on the student's device. After "Turn In" the student cannot change anything
+   and does not see a score. The teacher types the teacher code on the finished screen to see
+   the score and every answer. The answer key is locked with the teacher code. */
+var BOOK = {"grade": 4, "title": "The Night the Lighthouse Went Dark", "subtitle": "An Adventure Story", "theme": {"main": "#16406b", "accent": "#3d8fc6", "soft": "#eef4fa", "card": "#ffffff", "vocab": "#c2412d", "ink": "#1c2733", "tint": "#dce8f4"}, "vocab": {}, "pages": [{"skill": "Characters and Setting", "text": "Nora had been waiting all year to spend a week at Stone Point Lighthouse with her uncle Rami. He was the lighthouse keeper, and his tall white tower stood on a rocky point at the edge of the sea.\n\nEvery night, the great lamp at the top flashed its beam across the water. Just past the point was a row of sharp, hidden rocks called the Needles. \"Without this light,\" Uncle Rami told her, \"a boat could crash on those rocks in the dark.\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#f9c98a\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"140\" rx=\"0\" fill=\"#f9c98a\" /><circle cx=\"330\" cy=\"70\" r=\"28\" fill=\"#ffdf7a\"/><rect x=\"0\" y=\"130\" width=\"400\" height=\"90\" rx=\"0\" fill=\"#3a7cae\" /><path d=\"M20 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M68 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M116 168 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M164 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M212 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M260 168 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M308 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M356 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M0 220 L0 150 Q60 120 130 140 L170 220 z\" fill=\"#6d6256\"/><path d=\"M50 140 L56 52 L84 52 L90 140 z\" fill=\"#f4f4f4\"/><path d=\"M54.2 78.4 L85.8 78.4 L86.52 88.96 L53.48 88.96 z\" fill=\"#d64541\"/><path d=\"M52.28 106.56 L87.72 106.56 L88.44 117.12 L51.56 117.12 z\" fill=\"#d64541\"/><rect x=\"54\" y=\"48\" width=\"32\" height=\"6\" rx=\"0\" fill=\"#333\" /><rect x=\"58.8\" y=\"26\" width=\"22.4\" height=\"22\" rx=\"0\" fill=\"#ffe066\" /><path d=\"M56.4 26 L70 10 L83.6 26 z\" fill=\"#333\"/><rect x=\"66\" y=\"118\" width=\"8\" height=\"22\" rx=\"0\" fill=\"#555\" /><path d=\"M250 150 l10 -14 l10 14 z\" fill=\"#5d5348\"/><path d=\"M268 150 l10 -22 l10 22 z\" fill=\"#5d5348\"/><path d=\"M286 150 l10 -14 l10 14 z\" fill=\"#5d5348\"/><path d=\"M304 150 l10 -22 l10 22 z\" fill=\"#5d5348\"/><path d=\"M322 150 l10 -14 l10 14 z\" fill=\"#5d5348\"/><path d=\"M300 170 l42 0 l-6 9.6 l-30 0 z\" fill=\"#c0392b\"/><rect x=\"312\" y=\"158\" width=\"15.6\" height=\"12\" rx=\"2\" fill=\"#eee\" /><rect x=\"319.2\" y=\"144.8\" width=\"1.8\" height=\"13.2\" rx=\"0\" fill=\"#555\" /><text x=\"272\" y=\"196\" font-size=\"11\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">the Needles</text></svg>", "qs": [{"id": "p1a", "type": "mc", "q": "Where does this story take place?", "options": ["At a beach hotel", "In a city apartment", "At a lighthouse on a rocky point by the sea", "On a fishing boat far from land"]}, {"id": "p1b", "type": "mc", "q": "What is Uncle Rami's job?", "options": ["He is the lighthouse keeper", "He is a weather reporter", "He builds boats", "He is a boat captain"]}, {"id": "p1c", "type": "mc", "q": "Why is the lighthouse lamp important?", "options": ["It helps fish find food", "It tells people what time it is", "It warns boats about the sharp rocks so they do not crash", "It lights up the road for cars"]}]}, {"skill": "Important Details", "text": "On her first evening, Uncle Rami showed Nora a thick green book. \"This is the logbook,\" he said. \"Every night I write down the weather, the wind, and the boats I see.\"\n\nHe turned to page twelve. At the top, it said BACKUP PLAN in big red letters. Under it was a list of steps for what to do if the main light ever stopped working.\n\nNora read every step twice. She did not know it yet, but she would need them very soon.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#3b4a5a\" /><rect x=\"0\" y=\"165\" width=\"400\" height=\"55\" rx=\"0\" fill=\"#6b4f36\" /><rect x=\"70\" y=\"30\" width=\"260\" height=\"150\" rx=\"6\" fill=\"#2e6b46\" /><rect x=\"78\" y=\"36\" width=\"120\" height=\"138\" rx=\"0\" fill=\"#fffdf4\" /><rect x=\"202\" y=\"36\" width=\"120\" height=\"138\" rx=\"0\" fill=\"#fffdf4\" /><text x=\"262\" y=\"58\" font-size=\"13\" fill=\"#c0392b\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">BACKUP PLAN</text><text x=\"210\" y=\"82\" font-size=\"10\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">1. Start generator</text><text x=\"210\" y=\"104\" font-size=\"10\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">2. Climb to lamp</text><text x=\"210\" y=\"126\" font-size=\"10\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">3. Switch to</text><text x=\"222\" y=\"140\" font-size=\"10\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">BACKUP</text><text x=\"138\" y=\"58\" font-size=\"11\" fill=\"#555\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Page 12</text><rect x=\"88\" y=\"76\" width=\"100\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"88\" y=\"90\" width=\"100\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"88\" y=\"104\" width=\"100\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"88\" y=\"118\" width=\"100\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"88\" y=\"132\" width=\"100\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><rect x=\"88\" y=\"146\" width=\"100\" height=\"1.2\" rx=\"0\" fill=\"#a8c6e6\" /><path d=\"M344.8 115 q9.6 -14.4 19.2 0\" stroke=\"#333\" stroke-width=\"3\" fill=\"none\"/><rect x=\"340\" y=\"115\" width=\"28.8\" height=\"7.2\" rx=\"2\" fill=\"#333\" /><rect x=\"343.6\" y=\"122.2\" width=\"21.6\" height=\"31.2\" rx=\"3\" fill=\"#ffe066\" /><rect x=\"353.2\" y=\"122.2\" width=\"2.4\" height=\"31.2\" rx=\"0\" fill=\"#33333366\" /><rect x=\"337.6\" y=\"153.4\" width=\"33.6\" height=\"7.2\" rx=\"2\" fill=\"#333\" /></svg>", "qs": [{"id": "p2a", "type": "mc", "q": "What does Uncle Rami write in the logbook every night?", "options": ["Stories about his life", "Letters to his family", "A list of groceries", "The weather, the wind, and the boats he sees"]}, {"id": "p2b", "type": "mc", "q": "What is on page twelve of the logbook?", "options": ["Steps to follow if the main light stops working", "A map of the town", "A drawing of the lighthouse", "The names of all the boats"]}, {"id": "p2c", "type": "mc", "q": "The sentence \"she would need them very soon\" is a clue that...", "options": ["Uncle Rami will buy a new light", "something will go wrong with the light later", "the logbook will get lost", "Nora will go home soon"]}]}, {"skill": "Cause and Effect", "text": "Two days later, the radio crackled with a warning. A powerful storm was coming in from the sea.\n\nBy sunset, the sky had turned dark gray. Rain pounded the windows, and giant waves crashed against the rocks.\n\nUncle Rami went outside to tie down the door of the supply shed. On his way back, his boot slipped on the wet stones. He limped inside, holding onto the wall. \"I twisted my ankle,\" he said through his teeth. \"I can walk, but I cannot climb the stairs tonight.\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#4a5563\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#4a5563\" /><circle cx=\"40\" cy=\"40\" r=\"30.8\" fill=\"#56606e\"/><circle cx=\"76.4\" cy=\"26\" r=\"39.2\" fill=\"#56606e\"/><circle cx=\"118.4\" cy=\"40\" r=\"30.8\" fill=\"#56606e\"/><circle cx=\"79.2\" cy=\"51.2\" r=\"28\" fill=\"#56606e\"/><circle cx=\"220\" cy=\"30\" r=\"35.2\" fill=\"#3d4653\"/><circle cx=\"261.6\" cy=\"14\" r=\"44.8\" fill=\"#3d4653\"/><circle cx=\"309.6\" cy=\"30\" r=\"35.2\" fill=\"#3d4653\"/><circle cx=\"264.8\" cy=\"42.8\" r=\"32\" fill=\"#3d4653\"/><path d=\"M180 40 l-14 30 l10 0 l-8 26 l22 -34 l-10 0 l10 -22 z\" fill=\"#ffe066\"/><rect x=\"0\" y=\"130\" width=\"400\" height=\"90\" rx=\"0\" fill=\"#244e72\" /><path d=\"M20 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M68 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M116 168 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M164 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M212 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M260 168 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M308 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M356 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M240 140 q30 -50 60 -20 q-20 -10 -25 15 z\" fill=\"#e8f3fa\"/><path d=\"M0 220 L0 140 L150 150 L190 220 z\" fill=\"#4e463d\"/><rect x=\"80\" y=\"112\" width=\"54\" height=\"38\" rx=\"0\" fill=\"#7b6a55\" /><path d=\"M76 114 L107 92 L138 114 z\" fill=\"#5a4a3a\"/><rect x=\"98\" y=\"124\" width=\"16\" height=\"26\" rx=\"0\" fill=\"#3b2f24\" /><line x1=\"60\" y1=\"65\" x2=\"54\" y2=\"81\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"359\" y1=\"107\" x2=\"353\" y2=\"123\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"230\" y1=\"24\" x2=\"224\" y2=\"40\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"164\" y1=\"17\" x2=\"158\" y2=\"33\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"79\" y1=\"199\" x2=\"73\" y2=\"215\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"345\" y1=\"162\" x2=\"339\" y2=\"178\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"306\" y1=\"45\" x2=\"300\" y2=\"61\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"365\" y1=\"161\" x2=\"359\" y2=\"177\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"210\" y1=\"196\" x2=\"204\" y2=\"212\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"194\" y1=\"50\" x2=\"188\" y2=\"66\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"204\" y1=\"156\" x2=\"198\" y2=\"172\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"37\" y1=\"119\" x2=\"31\" y2=\"135\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"163\" y1=\"187\" x2=\"157\" y2=\"203\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"141\" y1=\"86\" x2=\"135\" y2=\"102\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"399\" y1=\"104\" x2=\"393\" y2=\"120\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"49\" y1=\"13\" x2=\"43\" y2=\"29\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"16\" y1=\"115\" x2=\"10\" y2=\"131\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"177\" y1=\"62\" x2=\"171\" y2=\"78\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"68\" y1=\"-4\" x2=\"62\" y2=\"12\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"135\" y1=\"105\" x2=\"129\" y2=\"121\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"385\" y1=\"186\" x2=\"379\" y2=\"202\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"61\" y1=\"117\" x2=\"55\" y2=\"133\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"362\" y1=\"201\" x2=\"356\" y2=\"217\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"33\" y1=\"24\" x2=\"27\" y2=\"40\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"183\" y1=\"127\" x2=\"177\" y2=\"143\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"117\" y1=\"143\" x2=\"111\" y2=\"159\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"409\" y1=\"10\" x2=\"403\" y2=\"26\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"408\" y1=\"5\" x2=\"402\" y2=\"21\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"267\" y1=\"90\" x2=\"261\" y2=\"106\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"384\" y1=\"0\" x2=\"378\" y2=\"16\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"395\" y1=\"179\" x2=\"389\" y2=\"195\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"410\" y1=\"180\" x2=\"404\" y2=\"196\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"158\" y1=\"27\" x2=\"152\" y2=\"43\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"318\" y1=\"81\" x2=\"312\" y2=\"97\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"40\" x2=\"56\" y2=\"56\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"78\" y1=\"139\" x2=\"72\" y2=\"155\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"279\" y1=\"158\" x2=\"273\" y2=\"174\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"37\" y1=\"176\" x2=\"31\" y2=\"192\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"150\" y1=\"90\" x2=\"144\" y2=\"106\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"54\" y1=\"28\" x2=\"48\" y2=\"44\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"255\" y1=\"100\" x2=\"249\" y2=\"116\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"395\" y1=\"59\" x2=\"389\" y2=\"75\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"279\" y1=\"145\" x2=\"273\" y2=\"161\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"263\" y1=\"28\" x2=\"257\" y2=\"44\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"372\" y1=\"15\" x2=\"366\" y2=\"31\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"407\" y1=\"59\" x2=\"401\" y2=\"75\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"390\" y1=\"171\" x2=\"384\" y2=\"187\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"182\" y1=\"202\" x2=\"176\" y2=\"218\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"46\" y1=\"179\" x2=\"40\" y2=\"195\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"93\" y1=\"141\" x2=\"87\" y2=\"157\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"59\" y1=\"10\" x2=\"53\" y2=\"26\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"237\" y1=\"192\" x2=\"231\" y2=\"208\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"29\" y1=\"5\" x2=\"23\" y2=\"21\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"341\" y1=\"45\" x2=\"335\" y2=\"61\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"128\" y1=\"208\" x2=\"122\" y2=\"224\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"62\" y1=\"56\" x2=\"56\" y2=\"72\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"383\" y1=\"158\" x2=\"377\" y2=\"174\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"27\" y1=\"136\" x2=\"21\" y2=\"152\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"218\" y1=\"170\" x2=\"212\" y2=\"186\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"65\" y1=\"6\" x2=\"59\" y2=\"22\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"239\" y1=\"63\" x2=\"233\" y2=\"79\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"378\" y1=\"8\" x2=\"372\" y2=\"24\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"96\" y1=\"93\" x2=\"90\" y2=\"109\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"162\" y1=\"121\" x2=\"156\" y2=\"137\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"72\" y1=\"123\" x2=\"66\" y2=\"139\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"337\" y1=\"56\" x2=\"331\" y2=\"72\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"349\" y1=\"152\" x2=\"343\" y2=\"168\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"177\" y1=\"-1\" x2=\"171\" y2=\"15\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"265\" y1=\"85\" x2=\"259\" y2=\"101\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/><line x1=\"300\" y1=\"2\" x2=\"294\" y2=\"18\" stroke=\"#ffffff66\" stroke-width=\"1.5\"/></svg>", "qs": [{"id": "p3a", "type": "mc", "q": "What warning does the radio give?", "options": ["A boat is lost", "The power will be turned off", "A powerful storm is coming", "The lighthouse is closing"]}, {"id": "p3b", "type": "mc", "q": "Why does Uncle Rami hurt his ankle?", "options": ["His boot slips on the wet stones", "He falls down the stairs", "He trips over the logbook", "A wave knocks him over"]}, {"id": "p3c", "type": "mc", "q": "What is the EFFECT of Uncle Rami's injury?", "options": ["He has to leave the lighthouse", "He cannot climb the lighthouse stairs", "He cannot read the logbook", "He cannot use the radio"]}]}, {"skill": "Story Problem", "text": "Suddenly, there was a loud crack of thunder, and every light in the lighthouse went out. The tower was completely dark.\n\nThen the radio buzzed. \"Stone Point, this is the fishing boat Silver Wave!\" a worried voice called. \"We are heading home, but we cannot see your light! Where are the Needles?\"\n\nNora's heart pounded. Somewhere out in the storm, a boat full of people needed the light, and it was not there.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#1b2230\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#1b2230\" /><circle cx=\"260\" cy=\"30\" r=\"30.8\" fill=\"#2b3445\"/><circle cx=\"296.4\" cy=\"16\" r=\"39.2\" fill=\"#2b3445\"/><circle cx=\"338.4\" cy=\"30\" r=\"30.8\" fill=\"#2b3445\"/><circle cx=\"299.2\" cy=\"41.2\" r=\"28\" fill=\"#2b3445\"/><path d=\"M340 10 l-14 30 l10 0 l-8 26 l22 -34 l-10 0 l10 -22 z\" fill=\"#ffe066\"/><rect x=\"0\" y=\"140\" width=\"400\" height=\"80\" rx=\"0\" fill=\"#0f2236\" /><path d=\"M20 154 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M68 166 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M116 178 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M164 154 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M212 166 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M260 178 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M308 154 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M356 166 q10 -6 20 0 t20 0\" stroke=\"#ffffff22\" stroke-width=\"2\" fill=\"none\"/><path d=\"M0 220 L0 150 Q60 130 130 145 L160 220 z\" fill=\"#262421\"/><path d=\"M50 150 L56 55 L84 55 L90 150 z\" fill=\"#5b6472\"/><path d=\"M54.2 83.5 L85.8 83.5 L86.52 94.9 L53.48 94.9 z\" fill=\"#3c434f\"/><path d=\"M52.28 113.9 L87.72 113.9 L88.44 125.3 L51.56 125.3 z\" fill=\"#3c434f\"/><rect x=\"54\" y=\"51\" width=\"32\" height=\"6\" rx=\"0\" fill=\"#333\" /><rect x=\"58.8\" y=\"29\" width=\"22.4\" height=\"22\" rx=\"0\" fill=\"#2b2f36\" /><path d=\"M56.4 29 L70 13 L83.6 29 z\" fill=\"#333\"/><rect x=\"66\" y=\"128\" width=\"8\" height=\"22\" rx=\"0\" fill=\"#555\" /><path d=\"M260 175 l49 0 l-7 11.2 l-35 0 z\" fill=\"#22272e\"/><rect x=\"274\" y=\"161\" width=\"18.2\" height=\"14\" rx=\"2\" fill=\"#39414c\" /><rect x=\"282.4\" y=\"145.6\" width=\"2.1\" height=\"15.4\" rx=\"0\" fill=\"#555\" /><circle cx=\"283.1\" cy=\"145.6\" r=\"2.8\" fill=\"#ffe066\"/><circle cx=\"306.2\" cy=\"172.2\" r=\"2.1\" fill=\"#7fff7f\"/><rect x=\"276.8\" y=\"164.5\" width=\"4.9\" height=\"4.2\" rx=\"0\" fill=\"#ffe066\" /><rect x=\"284.5\" y=\"164.5\" width=\"4.9\" height=\"4.2\" rx=\"0\" fill=\"#ffe066\" /><path d=\"M200 160 l10 -14 l10 14 z\" fill=\"#3a3530\"/><path d=\"M218 160 l10 -22 l10 22 z\" fill=\"#3a3530\"/><path d=\"M236 160 l10 -14 l10 14 z\" fill=\"#3a3530\"/><path d=\"M254 160 l10 -22 l10 22 z\" fill=\"#3a3530\"/><line x1=\"157\" y1=\"62\" x2=\"151\" y2=\"78\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"295\" y1=\"29\" x2=\"289\" y2=\"45\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"135\" y1=\"48\" x2=\"129\" y2=\"64\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"247\" y1=\"109\" x2=\"241\" y2=\"125\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"170\" y1=\"0\" x2=\"164\" y2=\"16\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"405\" y1=\"210\" x2=\"399\" y2=\"226\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"47\" y1=\"160\" x2=\"41\" y2=\"176\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"94\" y1=\"29\" x2=\"88\" y2=\"45\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"199\" y1=\"1\" x2=\"193\" y2=\"17\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"122\" y1=\"153\" x2=\"116\" y2=\"169\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"406\" y1=\"-8\" x2=\"400\" y2=\"8\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"211\" y1=\"192\" x2=\"205\" y2=\"208\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"371\" y1=\"32\" x2=\"365\" y2=\"48\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"66\" y1=\"68\" x2=\"60\" y2=\"84\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"319\" y1=\"150\" x2=\"313\" y2=\"166\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"407\" y1=\"162\" x2=\"401\" y2=\"178\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"76\" y1=\"121\" x2=\"70\" y2=\"137\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"305\" y1=\"132\" x2=\"299\" y2=\"148\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"301\" y1=\"2\" x2=\"295\" y2=\"18\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"307\" y1=\"134\" x2=\"301\" y2=\"150\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"55\" y1=\"67\" x2=\"49\" y2=\"83\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"76\" y1=\"-5\" x2=\"70\" y2=\"11\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"290\" y1=\"46\" x2=\"284\" y2=\"62\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"150\" y1=\"190\" x2=\"144\" y2=\"206\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"123\" y1=\"129\" x2=\"117\" y2=\"145\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"140\" y1=\"6\" x2=\"134\" y2=\"22\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"113\" y1=\"22\" x2=\"107\" y2=\"38\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"362\" y1=\"55\" x2=\"356\" y2=\"71\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"104\" y1=\"177\" x2=\"98\" y2=\"193\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"138\" x2=\"94\" y2=\"154\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"330\" y1=\"21\" x2=\"324\" y2=\"37\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"256\" y1=\"71\" x2=\"250\" y2=\"87\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"252\" y1=\"83\" x2=\"246\" y2=\"99\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"192\" y1=\"12\" x2=\"186\" y2=\"28\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"268\" y1=\"155\" x2=\"262\" y2=\"171\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"49\" y1=\"-2\" x2=\"43\" y2=\"14\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"12\" y1=\"132\" x2=\"6\" y2=\"148\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"369\" y1=\"13\" x2=\"363\" y2=\"29\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"41\" y1=\"34\" x2=\"35\" y2=\"50\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"199\" y1=\"166\" x2=\"193\" y2=\"182\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"161\" y1=\"133\" x2=\"155\" y2=\"149\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"284\" y1=\"89\" x2=\"278\" y2=\"105\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"377\" y1=\"189\" x2=\"371\" y2=\"205\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"198\" y1=\"129\" x2=\"192\" y2=\"145\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"355\" y1=\"204\" x2=\"349\" y2=\"220\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"354\" y1=\"33\" x2=\"348\" y2=\"49\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"172\" y1=\"173\" x2=\"166\" y2=\"189\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"171\" y1=\"107\" x2=\"165\" y2=\"123\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"39\" y1=\"120\" x2=\"33\" y2=\"136\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"357\" y1=\"141\" x2=\"351\" y2=\"157\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"196\" y1=\"-4\" x2=\"190\" y2=\"12\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"225\" y1=\"55\" x2=\"219\" y2=\"71\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"270\" y1=\"24\" x2=\"264\" y2=\"40\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"57\" y1=\"209\" x2=\"51\" y2=\"225\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"115\" y1=\"96\" x2=\"109\" y2=\"112\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"284\" y1=\"12\" x2=\"278\" y2=\"28\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"280\" y1=\"100\" x2=\"274\" y2=\"116\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"23\" y1=\"120\" x2=\"17\" y2=\"136\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"246\" y1=\"-6\" x2=\"240\" y2=\"10\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><line x1=\"218\" y1=\"17\" x2=\"212\" y2=\"33\" stroke=\"#ffffff33\" stroke-width=\"1.5\"/><g transform=\"translate(320 70)\"><rect x=\"-20\" y=\"-15\" width=\"40\" height=\"30\" rx=\"4\" fill=\"#555\" /><line x1=\"10\" y1=\"-15\" x2=\"18\" y2=\"-32\" stroke=\"#888\" stroke-width=\"2\"/><text x=\"0\" y=\"6\" font-size=\"9\" fill=\"#ffe066\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">((( )))</text></g></svg>", "qs": [{"id": "p4a", "type": "mc", "q": "What happens when the thunder cracks?", "options": ["The windows shatter", "All the lights in the lighthouse go out", "The radio breaks", "Uncle Rami falls asleep"]}, {"id": "p4b", "type": "mc", "q": "Why is the captain of the Silver Wave worried?", "options": ["The boat cannot see the light and might hit the rocks", "The boat is out of fuel", "The captain is lost in the city", "The boat lost its fishing nets"]}, {"id": "p4c", "type": "mc", "q": "What is the MAIN problem in the story now?", "options": ["The storm is almost over", "Uncle Rami lost the logbook", "Nora wants to go home", "The light is out, and a boat needs it to get home safely"]}]}, {"skill": "Problem and Solution", "text": "\"The logbook,\" Uncle Rami said. \"Page twelve, Nora. You can do this.\"\n\nNora grabbed the book and a flashlight. Step one said: Start the backup generator in the shed. She pulled on a raincoat and pushed out into the wind. Inside the shed, she yanked the starter cord. Nothing happened. She yanked again. Still nothing.\n\nNora took a deep breath and read the page again. In small letters, it said: Open the fuel valve first. She turned the little red handle and pulled the cord. The generator roared to life!", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#2a3342\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#2a3342\" /><rect x=\"40\" y=\"40\" width=\"320\" height=\"150\" rx=\"0\" fill=\"#6b5644\" /><rect x=\"40\" y=\"180\" width=\"320\" height=\"40\" rx=\"0\" fill=\"#4a3c30\" /><rect x=\"130\" y=\"100\" width=\"140\" height=\"80\" rx=\"8\" fill=\"#d9a419\" /><rect x=\"145\" y=\"112\" width=\"60\" height=\"40\" rx=\"4\" fill=\"#333\" /><rect x=\"220\" y=\"112\" width=\"36\" height=\"18\" rx=\"3\" fill=\"#888\" /><circle cx=\"160\" cy=\"185\" r=\"10\" fill=\"#222\"/><circle cx=\"240\" cy=\"185\" r=\"10\" fill=\"#222\"/><rect x=\"215\" y=\"140\" width=\"14\" height=\"14\" rx=\"3\" fill=\"#c0392b\" /><text x=\"222\" y=\"170\" font-size=\"9\" fill=\"#1c2733\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">FUEL</text><path d=\"M270 130 q40 -10 50 30\" stroke=\"#222\" stroke-width=\"3\" fill=\"none\"/><rect x=\"316\" y=\"156\" width=\"10\" height=\"14\" rx=\"3\" fill=\"#222\" /><path d=\"M60 70 L120 95 L60 120 z\" fill=\"#fff3a8\" opacity=\".35\"/><rect x=\"44\" y=\"62\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#888\" /><text x=\"330\" y=\"70\" font-size=\"18\" fill=\"#ffe066\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Fredoka,Poppins,sans-serif\">ROAR!</text></svg>", "qs": [{"id": "p5a", "type": "mc", "q": "What is step one of the backup plan?", "options": ["Climb to the top of the tower", "Turn on the flashlight", "Call the boat on the radio", "Start the backup generator in the shed"]}, {"id": "p5b", "type": "mc", "q": "Why did the generator NOT start the first time?", "options": ["The rain put out the engine", "The shed was locked", "The generator was broken", "Nora had not opened the fuel valve yet"]}, {"id": "p5c", "type": "mc", "q": "What does Nora do that helps her solve this problem?", "options": ["She stays calm and reads the steps again carefully", "She gives up and goes back inside", "She kicks the generator", "She waits for the storm to end"]}]}, {"skill": "Sequence of Events", "text": "Step two said: Climb to the lamp room. Nora hurried back inside and started up the spiral stairs. There were 112 steps, and she counted every one of them out loud.\n\nHer legs burned. The wind howled against the small windows, and the whole tower seemed to hum. At step eighty, she wanted to stop and rest. Instead, she thought about the Silver Wave out in the dark, and she kept climbing.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#d8dde4\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#d8dde4\" /><rect x=\"180\" y=\"0\" width=\"40\" height=\"220\" rx=\"0\" fill=\"#9aa5b1\" /><path d=\"M200 210 L310 216 L310 200 L200 194 z\" fill=\"#6e7886\"/><path d=\"M200 188 L90 194 L90 178 L200 172 z\" fill=\"#5b6472\"/><path d=\"M200 166 L310 172 L310 156 L200 150 z\" fill=\"#6e7886\"/><path d=\"M200 144 L90 150 L90 134 L200 128 z\" fill=\"#5b6472\"/><path d=\"M200 122 L310 128 L310 112 L200 106 z\" fill=\"#6e7886\"/><path d=\"M200 100 L90 106 L90 90 L200 84 z\" fill=\"#5b6472\"/><path d=\"M200 78 L310 84 L310 68 L200 62 z\" fill=\"#6e7886\"/><path d=\"M200 56 L90 62 L90 46 L200 40 z\" fill=\"#5b6472\"/><path d=\"M200 34 L310 40 L310 24 L200 18 z\" fill=\"#6e7886\"/><path d=\"M200 12 L90 18 L90 2 L200 -4 z\" fill=\"#5b6472\"/><rect x=\"330\" y=\"50\" width=\"30\" height=\"50\" rx=\"15\" fill=\"#1b2230\" /><text x=\"70\" y=\"40\" font-size=\"16\" fill=\"#16406b\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">80 ... 81 ... 82 ...</text><text x=\"345\" y=\"125\" font-size=\"12\" fill=\"#16406b\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">112 steps</text></svg>", "qs": [{"id": "p6a", "type": "mc", "q": "What is step two of the backup plan?", "options": ["Open the fuel valve", "Climb to the lamp room", "Start the generator", "Write in the logbook"]}, {"id": "p6b", "type": "mc", "q": "What does Nora do while she climbs the stairs?", "options": ["She sings a song", "She closes her eyes", "She counts every step out loud", "She talks on the radio"]}, {"id": "p6c", "type": "mc", "q": "Why does Nora keep climbing when she wants to rest?", "options": ["She thinks about the boat that needs the light", "She wants to see the view", "Uncle Rami is yelling at her", "She is not tired at all"]}]}, {"skill": "Character Traits", "text": "At the top, Nora found a metal box on the wall with a switch marked MAIN and BACKUP. Step three said: Move the switch to BACKUP. She pushed it over. Nothing happened. The lamp stayed dark.\n\nNora's eyes went back to the page. At the bottom was a note: Wait thirty seconds for the generator to warm up.\n\nSo she switched it back, and she waited, counting slowly. Twenty-eight, twenty-nine, thirty. She pushed the switch to BACKUP again.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#2d3748\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#2d3748\" /><rect x=\"110\" y=\"30\" width=\"180\" height=\"160\" rx=\"8\" fill=\"#9aa5b1\" /><rect x=\"122\" y=\"42\" width=\"156\" height=\"136\" rx=\"6\" fill=\"#c8d0d8\" /><text x=\"160\" y=\"80\" font-size=\"16\" fill=\"#1c2733\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">MAIN</text><text x=\"240\" y=\"80\" font-size=\"16\" fill=\"#1c2733\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">BACKUP</text><rect x=\"150\" y=\"100\" width=\"100\" height=\"30\" rx=\"15\" fill=\"#555\" /><circle cx=\"232\" cy=\"115\" r=\"18\" fill=\"#c0392b\"/><path d=\"M180 115 l30 0 m-8 -7 l8 7 l-8 7\" stroke=\"#ffe066\" stroke-width=\"3\" fill=\"none\"/><text x=\"200\" y=\"165\" font-size=\"12\" fill=\"#16406b\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">wait 30 seconds...</text><text x=\"55\" y=\"120\" font-size=\"22\" fill=\"#ffe066\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">28</text><text x=\"345\" y=\"120\" font-size=\"22\" fill=\"#ffe066\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">30</text><text x=\"55\" y=\"150\" font-size=\"16\" fill=\"#ffe06688\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">29</text></svg>", "qs": [{"id": "p7a", "type": "mc", "q": "What is step three of the backup plan?", "options": ["Climb back down the stairs", "Turn off the generator", "Call Uncle Rami", "Move the switch to BACKUP"]}, {"id": "p7b", "type": "mc", "q": "Why does the lamp stay dark the first time Nora moves the switch?", "options": ["The lamp has no bulb", "The switch is broken", "The generator needs thirty seconds to warm up", "She pushed the wrong switch"]}, {"id": "p7c", "type": "mc", "q": "Which word BEST describes Nora on this page?", "options": ["Careless", "Lazy", "Rude", "Patient"]}]}, {"skill": "Climax", "text": "With a soft hum, the great lamp blazed to life. The glass lens began to turn, and a bright beam swept out across the dark, stormy sea.\n\nThe radio crackled. \"Stone Point, we see your light! We see it!\" called the captain of the Silver Wave. \"We are turning away from the Needles now.\"\n\nNora pressed her hands against the window. Far below, she watched the tiny lights of the boat curve safely around the rocks and into the harbor.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#1b2a40\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#1b2a40\" /><circle cx=\"300\" cy=\"30\" r=\"24.2\" fill=\"#2b3a52\"/><circle cx=\"328.6\" cy=\"19\" r=\"30.8\" fill=\"#2b3a52\"/><circle cx=\"361.6\" cy=\"30\" r=\"24.2\" fill=\"#2b3a52\"/><circle cx=\"330.8\" cy=\"38.8\" r=\"22\" fill=\"#2b3a52\"/><rect x=\"0\" y=\"140\" width=\"400\" height=\"80\" rx=\"0\" fill=\"#173a5c\" /><path d=\"M20 154 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M68 166 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M116 178 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M164 154 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M212 166 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M260 178 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M308 154 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M356 166 q10 -6 20 0 t20 0\" stroke=\"#ffffff33\" stroke-width=\"2\" fill=\"none\"/><path d=\"M0 220 L0 140 Q50 120 110 140 L140 220 z\" fill=\"#2c2924\"/><path d=\"M60 38 L400 -8 L400 82 z\" fill=\"#fff3a8\" opacity=\".55\"/><path d=\"M60 38 L0 12 L0 62 z\" fill=\"#fff3a8\" opacity=\".25\"/><path d=\"M40 140 L46 52 L74 52 L80 140 z\" fill=\"#f4f4f4\"/><path d=\"M44.2 78.4 L75.8 78.4 L76.52 88.96 L43.48 88.96 z\" fill=\"#d64541\"/><path d=\"M42.28 106.56 L77.72 106.56 L78.44 117.12 L41.56 117.12 z\" fill=\"#d64541\"/><rect x=\"44\" y=\"48\" width=\"32\" height=\"6\" rx=\"0\" fill=\"#333\" /><rect x=\"48.8\" y=\"26\" width=\"22.4\" height=\"22\" rx=\"0\" fill=\"#ffe066\" /><path d=\"M46.4 26 L60 10 L73.6 26 z\" fill=\"#333\"/><rect x=\"56\" y=\"118\" width=\"8\" height=\"22\" rx=\"0\" fill=\"#555\" /><path d=\"M200 160 l10 -14 l10 14 z\" fill=\"#3a3530\"/><path d=\"M218 160 l10 -22 l10 22 z\" fill=\"#3a3530\"/><path d=\"M236 160 l10 -14 l10 14 z\" fill=\"#3a3530\"/><path d=\"M254 160 l10 -22 l10 22 z\" fill=\"#3a3530\"/><path d=\"M272 160 l10 -14 l10 14 z\" fill=\"#3a3530\"/><path d=\"M290 190 l49 0 l-7 11.2 l-35 0 z\" fill=\"#22272e\"/><rect x=\"304\" y=\"176\" width=\"18.2\" height=\"14\" rx=\"2\" fill=\"#39414c\" /><rect x=\"312.4\" y=\"160.6\" width=\"2.1\" height=\"15.4\" rx=\"0\" fill=\"#555\" /><circle cx=\"313.1\" cy=\"160.6\" r=\"2.8\" fill=\"#ffe066\"/><circle cx=\"336.2\" cy=\"187.2\" r=\"2.1\" fill=\"#7fff7f\"/><rect x=\"306.8\" y=\"179.5\" width=\"4.9\" height=\"4.2\" rx=\"0\" fill=\"#ffe066\" /><rect x=\"314.5\" y=\"179.5\" width=\"4.9\" height=\"4.2\" rx=\"0\" fill=\"#ffe066\" /><path d=\"M250 205 q30 -20 70 -10\" stroke=\"#ffe06688\" stroke-width=\"2\" stroke-dasharray=\"4 4\" fill=\"none\"/><circle cx=\"340\" cy=\"150\" r=\"2\" fill=\"#ffe066\"/><circle cx=\"355\" cy=\"150\" r=\"2\" fill=\"#ffe066\"/><circle cx=\"370\" cy=\"150\" r=\"2\" fill=\"#ffe066\"/><circle cx=\"385\" cy=\"150\" r=\"2\" fill=\"#ffe066\"/></svg>", "qs": [{"id": "p8a", "type": "mc", "q": "What happens when Nora pushes the switch the second time?", "options": ["The power goes out again", "The lamp turns on and the beam sweeps across the sea", "The window breaks", "The generator stops"]}, {"id": "p8b", "type": "mc", "q": "How do you know the Silver Wave is safe?", "options": ["Nora sees its lights go around the rocks and into the harbor", "The captain says the storm is over", "Uncle Rami tells her", "The boat sinks near the Needles"]}, {"id": "p8c", "type": "mc", "q": "This page is the most exciting part of the story. It is called the...", "options": ["setting", "beginning", "climax", "title"]}]}, {"skill": "Theme", "text": "Nora climbed down the 112 steps much more slowly. Uncle Rami was waiting at the bottom with his foot up on a chair.\n\n\"You kept the light burning,\" he said proudly. \"Were you scared?\"\n\n\"Very scared,\" Nora admitted. \"But I just did one step at a time.\"\n\nUncle Rami handed her his pen. \"Then tonight, you write in the logbook.\" So Nora wrote the date, the weather, and the words: Main light failed. Backup plan worked. Silver Wave home safe.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#f3ead8\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#f3ead8\" /><rect x=\"0\" y=\"150\" width=\"400\" height=\"70\" rx=\"0\" fill=\"#8b6a48\" /><rect x=\"80\" y=\"40\" width=\"240\" height=\"130\" rx=\"6\" fill=\"#2e6b46\" /><rect x=\"88\" y=\"46\" width=\"110\" height=\"118\" rx=\"0\" fill=\"#fffdf4\" /><rect x=\"202\" y=\"46\" width=\"110\" height=\"118\" rx=\"0\" fill=\"#fffdf4\" /><text x=\"210\" y=\"70\" font-size=\"9.5\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">Main light failed.</text><text x=\"210\" y=\"92\" font-size=\"9.5\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">Backup plan</text><text x=\"210\" y=\"106\" font-size=\"9.5\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">worked.</text><text x=\"210\" y=\"128\" font-size=\"9.5\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">Silver Wave</text><text x=\"210\" y=\"142\" font-size=\"9.5\" fill=\"#1c2733\" font-weight=\"600\" text-anchor=\"start\" font-family=\"Poppins,Arial,sans-serif\">home safe.</text><text x=\"143\" y=\"70\" font-size=\"8.5\" fill=\"#555\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Storm. Wind: strong</text><line x1=\"300\" y1=\"160\" x2=\"350\" y2=\"110\" stroke=\"#1c2733\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M32.8 105 q9.6 -14.4 19.2 0\" stroke=\"#333\" stroke-width=\"3\" fill=\"none\"/><rect x=\"28\" y=\"105\" width=\"28.8\" height=\"7.2\" rx=\"2\" fill=\"#333\" /><rect x=\"31.6\" y=\"112.2\" width=\"21.6\" height=\"31.2\" rx=\"3\" fill=\"#ffe066\" /><rect x=\"41.2\" y=\"112.2\" width=\"2.4\" height=\"31.2\" rx=\"0\" fill=\"#33333366\" /><rect x=\"25.6\" y=\"143.4\" width=\"33.6\" height=\"7.2\" rx=\"2\" fill=\"#333\" /></svg>", "qs": [{"id": "p9a", "type": "mc", "q": "How does Uncle Rami feel about what Nora did?", "options": ["Bored", "Proud", "Confused", "Angry"]}, {"id": "p9b", "type": "mc", "q": "How did Nora handle being scared?", "options": ["She turned off the radio", "She waited for help", "She did one step at a time", "She hid in the shed"]}, {"id": "p9c", "type": "mc", "q": "Why does Uncle Rami ask Nora to write in the logbook?", "options": ["The logbook belongs to Nora", "She did the keeper's job that night, so she gets to record it", "He forgot how to write", "His hand is hurt"]}]}, {"skill": "Resolution", "text": "The next morning, the storm was gone. The sea sparkled, and the sky was clear and blue.\n\nA truck pulled up the road, and the captain of the Silver Wave climbed out with a warm box of fresh bread from the bakery in town. \"This is for the keeper who saved us last night,\" he said, and he set the box in Nora's hands.\n\nNora looked up at the tall white tower. Being brave, she decided, did not mean you were never scared. It meant you kept going, one step at a time.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#bfe3fb\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"140\" rx=\"0\" fill=\"#bfe3fb\" /><circle cx=\"340\" cy=\"45\" r=\"24\" fill=\"#ffd84a\"/><rect x=\"0\" y=\"130\" width=\"400\" height=\"90\" rx=\"0\" fill=\"#3a8fc9\" /><path d=\"M20 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M68 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M116 168 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M164 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M212 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M260 168 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M308 144 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M356 156 q10 -6 20 0 t20 0\" stroke=\"#ffffff55\" stroke-width=\"2\" fill=\"none\"/><path d=\"M0 220 L0 140 Q80 115 170 140 L210 220 z\" fill=\"#7d7264\"/><path d=\"M60 140 L66 52 L94 52 L100 140 z\" fill=\"#f4f4f4\"/><path d=\"M64.2 78.4 L95.8 78.4 L96.52 88.96 L63.48 88.96 z\" fill=\"#d64541\"/><path d=\"M62.28 106.56 L97.72 106.56 L98.44 117.12 L61.56 117.12 z\" fill=\"#d64541\"/><rect x=\"64\" y=\"48\" width=\"32\" height=\"6\" rx=\"0\" fill=\"#333\" /><rect x=\"68.8\" y=\"26\" width=\"22.4\" height=\"22\" rx=\"0\" fill=\"#2b2f36\" /><path d=\"M66.4 26 L80 10 L93.6 26 z\" fill=\"#333\"/><rect x=\"76\" y=\"118\" width=\"8\" height=\"22\" rx=\"0\" fill=\"#555\" /><rect x=\"220\" y=\"150\" width=\"180\" height=\"70\" rx=\"0\" fill=\"#c9b99b\" /><rect x=\"240\" y=\"130\" width=\"70\" height=\"30\" rx=\"5\" fill=\"#2e86c1\" /><rect x=\"290\" y=\"138\" width=\"30\" height=\"22\" rx=\"3\" fill=\"#2e86c1\" /><circle cx=\"258\" cy=\"162\" r=\"8\" fill=\"#222\"/><circle cx=\"305\" cy=\"162\" r=\"8\" fill=\"#222\"/><rect x=\"320\" y=\"168\" width=\"56\" height=\"34\" rx=\"3\" fill=\"#d9a46b\" /><path d=\"M328 168 q20 -18 40 0\" fill=\"#e8b97a\"/><text x=\"348\" y=\"192\" font-size=\"10\" fill=\"#5a3a1a\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">BREAD</text><path d=\"M120 196 l35 0 l-5 8 l-25 0 z\" fill=\"#c0392b\"/><rect x=\"130\" y=\"186\" width=\"13\" height=\"10\" rx=\"2\" fill=\"#eee\" /><rect x=\"136\" y=\"175\" width=\"1.5\" height=\"11\" rx=\"0\" fill=\"#555\" /></svg>", "qs": [{"id": "p10a", "type": "mc", "q": "What does the captain bring to the lighthouse?", "options": ["A fishing net", "A new logbook", "A new flashlight", "A box of fresh bread"]}, {"id": "p10b", "type": "mc", "q": "Who does the captain mean by \"the keeper who saved us\"?", "options": ["Uncle Rami", "Nora", "The baker", "Another boat captain"]}, {"id": "p10c", "type": "mc", "q": "Which sentence BEST tells the theme (big lesson) of the story?", "options": ["Being brave means you keep going, even when you are scared", "Storms are fun to watch", "Always stay inside when it rains", "Bread is the best gift"]}]}], "final": [{"id": "f1", "type": "fr", "q": "Nora had to solve THREE problems while following the backup plan. Choose two of them. Explain each problem and how Nora solved it."}, {"id": "f2", "type": "fr", "q": "Describe what kind of person Nora is. Use at least two details from the story to support your answer."}, {"id": "f3", "type": "fr", "q": "At the end, Nora decides that \"being brave did not mean you were never scared.\" What do you think this means? Tell about a time when you or someone you know was brave."}]};
+var LOCK = '2uWyNkp+Xiu9Vx5EV+VNzeh9gtFmvL5UxrovuXrUrQ/P1g9fN70Nh2qZ7TXHTe9tZovS/vpTGRug3XaV3Lh4YUVkfTk6dT9EzDaIqeZXOP6g8QeV81d28tMxi1F1C62rcleoVLAKZTKnzGVD2VtK+9xQgvX4sZTTbFsqDk2wbtCf0JkeGNkIUf1rTQQVBYq3JMe7SpcadQwcT+Lc3tldhBWQUkjsBY4ZwIK3UVk+wiLOFHK5wwmyZbKO7qqXQgZdDAMeDDFj/XGT1X4mMNlTTjDqTvSVAGDp+EXZHsycS+7ijscClBOAUyZdVk/zOr96YAGrw92xa6xaf9H+kMBJSuV/vyv8kqq0jTPuFen0ohPJr1yYUsW0DsMsR8iD2nQwXXI8x7zBmIDuRGQm3v0PyjD5712153UEucKXXXS+0kNTwCXBbtErPsNMxV0ZtpbmSKupSflvZVcS8qNPya9iXFF1IbfDPdxgcG1XeeUH2teVj8ah/Jm476KVdscjkCbaiejp9o3sYiC1VJKydfm7PUAcrTgzVgDs8ge0h0m/bd+g0BGF+T1hF4QcZwiHwzKrI1hk9w3qOJqHPrBHBmQmHUGSU7TCOJnDuByUJ1QqeHO2lEoRF0J7PaHi73uZoQmMTVVbO8lS/xOrRzrkQ6koIO4DSf1Vi+Omgja+Y9n9LsDvMciFnFp8p1pbPUp/OXwbnYGCu37lU1bSFNda8DBN2P9u+dBxetSyGtonlC0ivcuEH5JuBnc1jI31/y0C9PFmv9kG3/MC18gD+IKsyYxc/H0xICp8JMysN472XGkCZ89AIi9+a+51DM60n5zL7v+yS7p+WywToPq+MeKfiP4RS6FpYOMBUdnKDEd7pgWuO92849B61lqrI/4gtZkH9mv97QoVkdb+t3KYd3KbKKHBjbWqYSzoXYaqY3ABo2IIP57S7v3XcfaMaqP+SR0mROao+IR7sH93xn46v6/dv7jHhKuTvNOxs0b+7rutldLEPgbgY60F/PKxh0AHiG1rTgogJe4YckEN7iURR+YOlxpHc/EpKZORpsfJvottMc8PqAQ67K34Tly4uuWZYuDTJ56K+Ij5LvfjbY7Axa7jBQYgNP6XGgYoCsPCQfMFJtm0OL725dTuwEosqRJyd2G6k3tMlYjQFMOB85v5HAMCgSMi8L7yzc+yVDSzEOi4oXGQSbL9KkQ9EKxqV3x/IbuR5UJl1onZXqv/P1S1qfssDFX9F8ZCsm1sL4WUoORp/ExbFp99QHikZqIQcoVRriT8TLodGgX8w2h2E2eilEgd1d2Xl/2Fx4qi1wHXyHpqr0hyc7fBTX2KArF9k+G4nI14Av8loaLRQ21u7hxO6FfuEo4+KLfw/TI3phzTJnCxl21j3rc+pSeYl0oKLhoL7Pr/FoTUKhqsMg==';
+var MIN_WORDS = BOOK.grade === 3 ? 4 : 8;
+var KEY = 'storybook-' + BOOK.grade + '-' + BOOK.title;
+function fresh(){ return {step: 0, name: '', klass: '', answers: {}, submitted: false, started: null, finished: null}; }
+var state = load() || fresh();
+var app = document.getElementById('app');
+var N = BOOK.pages.length;           // story pages
+// steps: 0 = start, 1..N = pages, N+1 = final questions, N+2 = review/turn in, N+3 = done
+var TEACHER = null;                  // unlocked answer key while the teacher view is open
+var RESET_ARMED = false;
+
+document.body.className = 'g' + BOOK.grade;
+var th = BOOK.theme, rs = document.documentElement.style;
+['main','accent','soft','card','vocab','ink','tint'].forEach(function(k){ rs.setProperty('--' + k, th[k]); });
+document.title = BOOK.title + ' - Grade ' + BOOK.grade;
+document.getElementById('ttl').textContent = BOOK.title + '  •  Grade ' + BOOK.grade;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function words(s){ return (s || '').trim().split(/\s+/).filter(Boolean).length; }
+
+// ----- answer key lock -----
+function fnv(str){ var b = unescape(encodeURIComponent(str)), h = 0x811c9dc5; for (var i = 0; i < b.length; i++) { h ^= b.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function stream(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) & 255; }; }
+function unlock(code){
+  try {
+    var raw = atob(LOCK), next = stream(fnv(String(code).trim() + '|' + BOOK.title)), out = '';
+    for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ next());
+    var k = JSON.parse(decodeURIComponent(escape(out)));
+    return k && k.ok === 'storykey' ? k : null;
+  } catch(e){ return null; }
+}
+
+function markVocab(text){
+  var h = esc(text);
+  Object.keys(BOOK.vocab).forEach(function(w){
+    var re = new RegExp('\\b(' + w + '(?:s|ed)?)\\b', 'gi');
+    h = h.replace(re, '<button type="button" class="vw" data-w="' + w + '">$1</button>');
+  });
+  return h.split('\n\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
+}
+
+function qHTML(q, n){
+  var a = state.answers[q.id], h = '<div class="q" data-id="' + q.id + '"><div class="qt">' + n + '. ' + esc(q.q) + '</div>';
+  if (q.type === 'mc') {
+    q.options.forEach(function(o, i){
+      h += '<button type="button" class="opt' + (a === i ? ' sel' : '') + '" data-q="' + q.id + '" data-i="' + i + '"><span class="l">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></button>';
+    });
+  } else {
+    h += '<textarea data-q="' + q.id + '" placeholder="Type your answer in complete sentences...">' + esc(a || '') + '</textarea>' +
+         '<div class="count" data-c="' + q.id + '"></div>';
+  }
+  return h + '</div>';
+}
+
+function answered(q){
+  var a = state.answers[q.id];
+  return q.type === 'mc' ? typeof a === 'number' : words(a) >= MIN_WORDS;
+}
+function qsFor(step){ return step >= 1 && step <= N ? BOOK.pages[step - 1].qs : step === N + 1 ? BOOK.final : []; }
+function allQs(){ var out = []; BOOK.pages.forEach(function(p){ out = out.concat(p.qs); }); return out.concat(BOOK.final); }
+function labels(){
+  var out = [];
+  BOOK.pages.forEach(function(p, i){ p.qs.forEach(function(q, k){ out.push({q: q, label: 'Page ' + (i + 1) + ', question ' + (k + 1)}); }); });
+  BOOK.final.forEach(function(q, k){ out.push({q: q, label: 'Short response, question ' + (k + 1)}); });
+  return out;
+}
+
+function render(dir){
+  if (state.submitted) state.step = N + 3;
+  var s = state.step, nav = document.getElementById('nav');
+  document.getElementById('who').textContent = state.name ? state.name : '';
+  var total = allQs().length, done = allQs().filter(answered).length;
+  document.getElementById('prog').style.width = (s === 0 ? 0 : Math.min(100, done / total * 100)) + '%';
+  var dots = '';
+  for (var i = 1; i <= N + 1; i++) dots += '<span class="' + (i === s ? 'on' : (qsFor(i).every(answered) ? 'doneq' : '')) + '"></span>';
+  document.getElementById('dots').innerHTML = s === 0 || s === N + 3 ? '' : dots;
+  var cls = 'page' + (dir ? (dir > 0 ? ' flip-next' : ' flip-prev') : '');
+  if (s === 0) { nav.hidden = true; app.innerHTML = startHTML(); bindStart(); return; }
+  if (s === N + 3) { nav.hidden = true; app.innerHTML = '<div class="book"><div class="' + cls + '">' + (TEACHER ? reportHTML() : doneHTML()) + '</div></div>'; bindDone(); window.scrollTo(0, 0); return; }
+  nav.hidden = false;
+  var body;
+  if (s <= N) {
+    var p = BOOK.pages[s - 1], n = 0;
+    body = '<div class="grid"><section><span class="chip">' + esc(p.skill) + '</span><span class="pnum">Page ' + s + ' of ' + N + '</span>' +
+      '<button class="listen" id="listen" type="button">&#128264; Listen</button>' +
+      '<div class="art">' + p.art + '</div><div class="story">' + markVocab(p.text) + '</div></section>' +
+      '<section class="qpanel"><h2>Read &amp; Respond</h2><div class="small">Read the page, then choose the best answer.</div>' +
+      p.qs.map(function(q){ return qHTML(q, ++n); }).join('') + '</section></div>';
+  } else if (s === N + 1) {
+    var m = 0;
+    body = '<div class="qpanel" style="max-width:820px;margin:0 auto"><h2>Short Response</h2>' +
+      '<div class="small">You finished the story! Answer these questions about the WHOLE story in complete sentences. You can go back and reread any page.</div>' +
+      BOOK.final.map(function(q){ return qHTML(q, ++m); }).join('') + '</div>';
+  } else {
+    body = reviewHTML();
+  }
+  app.innerHTML = '<div class="book"><div class="' + cls + '">' + body + '</div></div>';
+  bindPage();
+  updateNav();
+  window.scrollTo(0, 0);
+}
+
+function startHTML(){
+  var p = BOOK.pages[0];
+  return '<div class="page start"><div class="art">' + p.art + '</div><h2>' + esc(BOOK.title) + '</h2>' +
+    '<div class="sub">' + esc(BOOK.subtitle) + '  •  Grade ' + BOOK.grade + '</div>' +
+    (state.name ? '<p>Welcome back, <b>' + esc(state.name) + '</b>!</p>' :
+    '<div class="field"><label for="nm">Your first and last name</label><input id="nm" autocomplete="off" maxlength="60"></div>' +
+    '<div class="field"><label for="kl">Your class or teacher (optional)</label><input id="kl" autocomplete="off" maxlength="40"></div>') +
+    '<ul class="how"><li>Read each page, then answer the questions next to it.</li><li>You must answer every question before you can turn the page.</li>' +
+    '<li>Press <b>Listen</b> if you want the page read to you.</li><li>At the end, answer 3 short response questions about the whole story and press <b>Turn In</b>.</li>' +
+    '<li>You only get <b>one try</b>. After you turn it in, you cannot change your answers.</li></ul>' +
+    '<div class="err" id="serr"></div><button class="btn primary" id="go">' + (state.started ? 'Keep reading' : 'Start reading') + ' &#8594;</button></div>';
+}
+function bindStart(){
+  var go = document.getElementById('go'), err = document.getElementById('serr');
+  go.onclick = function(){
+    if (!state.name) {
+      var nm = document.getElementById('nm').value.trim().replace(/\s+/g, ' ');
+      if (nm.split(' ').length < 2 || nm.length < 4) { err.textContent = 'Please type your first and last name.'; return; }
+      state.name = nm; state.klass = document.getElementById('kl').value.trim();
+    }
+    state.started = state.started || new Date().toISOString();
+    if (!state.step || state.step < 1) state.step = 1;
+    save(); render(1);
+  };
+}
+
+function reviewHTML(){
+  var missing = labels().filter(function(x){ return !answered(x.q); }).map(function(x){ return x.label; });
+  var h = '<div class="start"><h2>Ready to turn in?</h2><p>Name: <b>' + esc(state.name) + '</b>' + (state.klass ? '  •  Class: <b>' + esc(state.klass) + '</b>' : '') + '</p>';
+  if (missing.length) h += '<div class="how"><b>Finish these first:</b><ul class="review">' + missing.map(function(m){ return '<li>' + m + '</li>'; }).join('') + '</ul></div>';
+  else h += '<p>You answered every question. You can press <b>Back</b> to check your answers.</p><p><b>Remember:</b> you only get one try. After you press <b>Turn In</b>, you cannot change your answers.</p>';
+  return h + '</div>';
+}
+
+function fmt(d){ try { return new Date(d).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch(e){ return ''; } }
+
+function doneHTML(){
+  return '<div class="done"><h2>Turned in! Great job, ' + esc(state.name.split(' ')[0]) + '!</h2>' +
+    '<p>Your answers are saved on this device. <b>Bring this device to school</b> and show this screen to your teacher.</p>' +
+    '<p class="small">Turned in ' + esc(fmt(state.finished)) + '. You only get one try, so this story is finished.</p>' +
+    '<div class="teach noprint"><button class="tlink" id="tShow" type="button">Teacher</button>' +
+    '<div class="tbox" id="tBox" hidden><input id="tCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Teacher code">' +
+    '<button class="btn primary" id="tGo" type="button">Show score</button></div><div class="err" id="tErr"></div></div></div>';
+}
+
+function grade(){
+  var right = 0, total = 0;
+  allQs().forEach(function(q){ if (q.type === 'mc') { total++; if (state.answers[q.id] === TEACHER.mc[q.id]) right++; } });
+  return {right: right, total: total};
+}
+function reportHTML(){
+  var g = grade(), pct = g.total ? Math.round(g.right / g.total * 100) : 0;
+  var mins = state.started && state.finished ? Math.max(1, Math.round((new Date(state.finished) - new Date(state.started)) / 60000)) : '';
+  var h = '<div class="report"><h2>' + esc(state.name) + '</h2><div class="small">' + (state.klass ? esc(state.klass) + '  •  ' : '') +
+    esc(BOOK.title) + ', Grade ' + BOOK.grade + '  •  Turned in ' + esc(fmt(state.finished)) + (mins ? '  •  ' + mins + ' min' : '') + '</div>' +
+    '<div class="sum"><div>Multiple choice<b>' + g.right + ' / ' + g.total + '</b></div><div>Percent<b>' + pct + '%</b></div>' +
+    '<div>Written answers<b>' + allQs().filter(function(q){ return q.type === 'fr'; }).length + '</b>to read below</div></div>';
+  labels().forEach(function(x){
+    var q = x.q, a = state.answers[q.id];
+    if (q.type === 'mc') {
+      var ok = a === TEACHER.mc[q.id];
+      h += '<div class="ri ' + (ok ? 'right' : 'wrong') + '"><div class="lab">' + x.label + '</div><div>' + esc(q.q) + '</div>' +
+        '<div class="ans"><span class="mark">' + (ok ? '&#10004; ' : '&#10008; ') + '</span>' + (typeof a === 'number' ? esc('ABCD'[a] + '. ' + q.options[a]) : '(no answer)') + '</div>' +
+        (ok ? '' : '<div class="key">Correct answer: ' + esc('ABCD'[TEACHER.mc[q.id]] + '. ' + q.options[TEACHER.mc[q.id]]) + '</div>') + '</div>';
+    } else {
+      h += '<div class="ri"><div class="lab">' + x.label + ' (written)</div><div>' + esc(q.q) + '</div>' +
+        '<div class="ans"><b>Student:</b> ' + esc(a || '(no answer)') + '</div>' +
+        '<div class="key"><b>Sample answer:</b> ' + esc(TEACHER.sample[q.id] || '') + '</div></div>';
+    }
+  });
+  return h + '<div class="tbox noprint" style="justify-content:flex-start;margin-top:16px">' +
+    '<button class="btn primary" id="tHide" type="button">Hide score</button>' +
+    '<button class="btn ghost" id="tReset" type="button">' + (RESET_ARMED ? 'Press again to erase and let the student retake' : 'Let this student retake') + '</button></div></div>';
+}
+function bindDone(){
+  var show = document.getElementById('tShow');
+  if (show) {
+    var box = document.getElementById('tBox'), inp = document.getElementById('tCode'), err = document.getElementById('tErr');
+    show.onclick = function(){ box.hidden = !box.hidden; if (!box.hidden) inp.focus(); };
+    var tryIt = function(){
+      var k = unlock(inp.value);
+      if (!k) { err.textContent = 'That code is not right.'; inp.value = ''; return; }
+      TEACHER = k; RESET_ARMED = false; render();
+    };
+    document.getElementById('tGo').onclick = tryIt;
+    inp.onkeydown = function(e){ if (e.key === 'Enter') tryIt(); };
+  }
+  var hide = document.getElementById('tHide');
+  if (hide) hide.onclick = function(){ TEACHER = null; RESET_ARMED = false; render(); };
+  var reset = document.getElementById('tReset');
+  if (reset) reset.onclick = function(){
+    if (!RESET_ARMED) { RESET_ARMED = true; render(); return; }
+    TEACHER = null; RESET_ARMED = false; state = fresh(); save(); render();
+  };
+}
+
+function bindPage(){
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'), function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-q');
+      state.answers[id] = +b.getAttribute('data-i'); save();
+      Array.prototype.forEach.call(app.querySelectorAll('.opt[data-q="' + id + '"]'), function(o){ o.classList.toggle('sel', o === b); });
+      updateNav(); refreshTop();
+    };
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('textarea'), function(t){
+    var id = t.getAttribute('data-q');
+    var c = app.querySelector('[data-c="' + id + '"]');
+    var upd = function(){ var n = words(t.value); c.textContent = n < MIN_WORDS ? 'Write at least ' + MIN_WORDS + ' words (' + n + ' so far)' : n + ' words ✔'; };
+    t.oninput = function(){ state.answers[id] = t.value; save(); upd(); updateNav(); refreshTop(); };
+    upd();
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('.vw'), function(b){
+    b.onclick = function(e){ e.stopPropagation(); showTip(b); };
+  });
+  var l = document.getElementById('listen');
+  if (l) l.onclick = function(){
+    if (!('speechSynthesis' in window)) return;
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); l.innerHTML = '&#128264; Listen'; return; }
+    var u = new SpeechSynthesisUtterance(BOOK.pages[state.step - 1].text.replace(/\n\n/g, ' '));
+    u.rate = BOOK.grade === 3 ? 0.85 : 0.95; u.onend = function(){ l.innerHTML = '&#128264; Listen'; };
+    speechSynthesis.speak(u); l.innerHTML = '&#9632; Stop';
+  };
+}
+function refreshTop(){
+  var total = allQs().length, done = allQs().filter(answered).length;
+  document.getElementById('prog').style.width = (done / total * 100) + '%';
+}
+var tip;
+function showTip(b){
+  hideTip();
+  var w = b.getAttribute('data-w');
+  tip = document.createElement('div'); tip.className = 'tip';
+  tip.innerHTML = '<b>' + esc(w) + '</b>: ' + esc(BOOK.vocab[w]);
+  document.body.appendChild(tip);
+  var r = b.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left)) + 'px';
+  tip.style.top = (r.bottom + 8 + tip.offsetHeight > window.innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px';
+}
+function hideTip(){ if (tip) { tip.remove(); tip = null; } }
+document.addEventListener('click', hideTip);
+window.addEventListener('scroll', hideTip);
+
+function updateNav(){
+  var s = state.step, next = document.getElementById('next'), need = document.getElementById('need');
+  document.getElementById('back').disabled = s <= 1;
+  if (s <= N + 1) {
+    var ok = qsFor(s).every(answered);
+    next.disabled = !ok;
+    next.innerHTML = s < N ? 'Next page &#8594;' : (s === N ? 'Final questions &#8594;' : 'Review &#8594;');
+    need.textContent = ok ? '' : 'Answer all the questions on this page to keep going.';
+  } else {
+    next.disabled = !allQs().every(answered);
+    next.innerHTML = 'Turn In &#10004;';
+    need.textContent = '';
+  }
+}
+
+document.getElementById('back').onclick = function(){ if (state.step > 1 && !state.submitted) { state.step--; save(); render(-1); } };
+document.getElementById('next').onclick = function(){
+  var s = state.step;
+  if (state.submitted) return;
+  if (s <= N + 1) { if (!qsFor(s).every(answered)) return; state.step++; save(); render(1); return; }
+  if (!allQs().every(answered)) return;
+  state.submitted = true; state.finished = new Date().toISOString(); state.step = N + 3; save(); render(1);
+};
+document.addEventListener('keydown', function(e){
+  if (/TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight' && !document.getElementById('next').disabled && state.step > 0 && state.step <= N + 1) document.getElementById('next').click();
+  if (e.key === 'ArrowLeft' && state.step > 1 && state.step <= N + 2) document.getElementById('back').click();
+});
+// If the story is open in two tabs, keep them in step so a turned-in story stays locked.
+window.addEventListener('storage', function(e){ if (e.key === KEY) { state = load() || fresh(); render(); } });
+
+render();
+</script>
+</body>
+</html>
