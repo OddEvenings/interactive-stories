@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth on the Move</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--main:#16406b;--accent:#3d8fc6;--soft:#eef4fa;--card:#fff;--ink:#1c2733;--tint:#dce8f4;--rr:#b5651d;--rr-soft:#fdf3e7;--key:#c2412d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soft);color:var(--ink);font-family:Poppins,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.top h1{font-family:Fredoka,Poppins,sans-serif;font-size:20px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:13px;height:13px;border-radius:50%;background:rgba(255,255,255,.35);border:none;padding:0}
+.dots button.on{background:#fff}
+.bar{height:6px;background:rgba(255,255,255,.25)}
+.bar>div{height:100%;background:var(--accent);transition:width .4s}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+.book{perspective:1600px}
+.page{background:var(--card);border-radius:18px;box-shadow:0 6px 0 var(--tint),0 10px 30px rgba(0,0,0,.08);padding:22px;transform-origin:left center}
+.flip-next{animation:flipNext .5s ease}
+.flip-prev{animation:flipPrev .5s ease}
+@keyframes flipNext{from{transform:rotateY(-70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{from{transform:rotateY(70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.flip-next,.flip-prev{animation:none}}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.pnum{font-family:Fredoka,sans-serif;color:var(--main);font-weight:600;font-size:15px;margin-left:8px}
+h2.sec{font-family:Fredoka,sans-serif;color:var(--main);font-size:30px;margin:10px 0 8px;font-weight:600}
+.story{font-size:20px;line-height:1.7}
+.story p{margin:0 0 .85em;text-indent:1.4em}
+.kw{color:var(--key);font-weight:700;background:none;border:none;padding:0;font-size:inherit;border-bottom:2px dotted var(--key);line-height:1}
+.tip{position:fixed;z-index:20;max-width:300px;background:#fff;border:2px solid var(--key);border-radius:12px;padding:10px 12px;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--key)}
+.listen{background:var(--tint);border:none;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--main);margin-left:8px}
+.art{border-radius:14px;overflow:hidden;border:3px solid var(--main);line-height:0;background:var(--tint)}
+.art svg{width:100%;height:auto;display:block}
+.cap{font-size:13px;color:#4a5866;margin:6px 2px 14px}
+.rr{background:var(--rr-soft);border:2px dashed var(--rr);border-radius:16px;padding:14px 18px;margin-top:6px}
+.rr .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.rr .head b{font-family:Fredoka,sans-serif;color:var(--rr);font-size:18px;letter-spacing:.04em}
+.rr .head span{font-size:13px;font-weight:600;color:var(--rr)}
+.rr .qt{font-size:19px;font-weight:600;margin:4px 0 10px}
+.rr textarea{width:100%;min-height:84px;border:2px solid #f0d9bd;border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;color:var(--ink);resize:vertical;background:#fff}
+.rr textarea:focus{outline:3px solid var(--rr);outline-offset:1px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm{border:none;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;background:#fff;color:var(--rr);border:2px solid #f0d9bd}
+.sample{display:none;margin-top:10px;background:#fff;border-left:5px solid var(--rr);border-radius:8px;padding:10px 12px;font-size:16px}
+.sample.show{display:block}
+.reread .q{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid #f0d9bd}
+.reread .q:last-child{border-bottom:none}
+.reread .n{font-family:Fredoka,sans-serif;font-size:26px;color:var(--rr);line-height:1}
+.reread .qt{margin:0 0 8px}
+.hint{display:none;font-size:15px;background:#fff;border-radius:8px;padding:6px 10px;margin-top:8px;color:var(--main)}
+.hint.show{display:block}
+.cover{text-align:center;max-width:720px;margin:0 auto}
+.cover .mod{font-family:Fredoka,sans-serif;color:var(--accent);font-weight:600;letter-spacing:.06em}
+.cover h2{font-family:Fredoka,sans-serif;font-size:46px;color:var(--main);margin:4px 0 2px}
+.cover .by{color:#4a5866;margin-bottom:14px}
+.how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 18px;font-size:16px;margin:16px 0 0}
+.how li{margin:4px 0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--tint);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;z-index:6}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:600;min-height:50px}
+.btn.primary{background:var(--main);color:#fff}
+.btn.ghost{background:var(--tint);color:var(--main)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mid{font-size:14px;color:#4a5866;text-align:center;flex:1}
+footer{font-size:12px;color:#6b7785;text-align:center;margin-top:18px}
+@media (max-width:560px){.story{font-size:18px}h2.sec{font-size:25px}.cover h2{font-size:36px}.btn{padding:12px 14px}.top h1{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="top"><h1>Earth on the Move</h1><div class="dots" id="dots"></div></div>
+<div class="bar"><div id="prog"></div></div>
+<div class="wrap"><div class="book" id="book"></div>
+<footer>"Earth on the Move" by Estelle Kleinman, from HMH Into Reading, Module 5 Week 2. For classroom use.</footer></div>
+<div class="nav"><button class="btn ghost" id="prev">&#8592; Back</button><div class="mid" id="mid"></div><button class="btn primary" id="next">Next &#8594;</button></div>
+<script>
+const KW = {
+  crust: "the hard, rocky outside layer of Earth",
+  plates: "huge sections of Earth's crust that slowly move",
+  magma: "melted rock from deep inside Earth",
+  eruption: "when magma escapes through cracks in Earth's crust",
+  landforms: "natural shapes on Earth's surface, like mountains and valleys",
+  rubble: "broken pieces of stone and buildings",
+  wreckage: "the broken parts left after something is destroyed",
+  debris: "broken pieces of things that are scattered around",
+  possessions: "things that you own"
+};
+const kw = w => `<button class="kw" type="button" data-k="${w.toLowerCase()}">${w}</button>`;
+
+const SVG = {
+cover: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#0f2a47"/><g fill="#fff" opacity=".7"><circle cx="40" cy="30" r="1.5"/><circle cx="350" cy="50" r="1.5"/><circle cx="300" cy="220" r="1.5"/><circle cx="70" cy="200" r="1.5"/><circle cx="370" cy="150" r="1.2"/></g><circle cx="200" cy="130" r="100" fill="#3d8fc6"/><path d="M130 70c30 10 40 30 30 50s-40 20-45 45c-4 20 10 30 20 40-35-15-55-50-50-90 5-25 25-40 45-45z" fill="#4f9a55"/><path d="M230 45c30 5 55 30 60 60-15-5-35 0-45 15s-5 35-25 40c-15 3-25-10-20-25 5-20 25-25 25-45 0-15-10-25 5-45z" fill="#4f9a55"/><path d="M170 50l15 30-12 22 20 25-10 28 18 30-8 40" fill="none" stroke="#f6d34a" stroke-width="5" stroke-linejoin="round"/><path d="M92 150l-20 6M308 110l22-6M100 95l-18-10M300 170l20 10" stroke="#f6d34a" stroke-width="4" stroke-linecap="round"/></svg>`,
+crust: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><circle cx="200" cy="250" r="190" fill="#7a4b2a"/><circle cx="200" cy="250" r="170" fill="#e2732e"/><circle cx="200" cy="250" r="110" fill="#f6a23a"/><circle cx="200" cy="250" r="55" fill="#ffd54a"/><path d="M200 60l-6 22M110 92l8 20M290 92l-8 20M52 160l18 10M348 160l-18 10" stroke="#3a2412" stroke-width="4" stroke-linecap="round"/><g font-family="Poppins,Arial" font-size="14" font-weight="700" fill="#16406b"><text x="14" y="28">crust (rock + dirt)</text><text x="236" y="28">cracks = plate edges</text></g><path d="M80 34l25 40M300 34l-6 36" stroke="#16406b" stroke-width="2"/><g font-family="Poppins,Arial" font-size="14" font-weight="700" fill="#3a2412"><text x="160" y="140">hot inside</text><text x="178" y="236">core</text></g></svg>`,
+plates: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><rect y="150" width="400" height="110" fill="#e2732e"/><path d="M0 150h190l-10-40-15-10H0z" fill="#8a5a33"/><path d="M400 150H210l10-40 15-10h165z" fill="#9b6a3e"/><path d="M180 110l20-60 20 60z" fill="#6b4226"/><path d="M190 80c0-15 10-22 10-30 0 10 12 16 10 30" fill="#f6a23a"/><path d="M200 150v-40" stroke="#ff5a1f" stroke-width="10"/><g fill="#ff8a1f"><circle cx="200" cy="40" r="8"/><circle cx="188" cy="30" r="6"/><circle cx="212" cy="28" r="5"/></g><path d="M60 128h70l-10-10M60 128l0 0M130 128l-10 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M340 128h-70l10-10M270 128l10 10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><g font-family="Poppins,Arial" font-size="15" font-weight="700"><text x="30" y="96" fill="#16406b">plate</text><text x="330" y="96" fill="#16406b">plate</text><text x="150" y="215" fill="#fff">heat + magma</text><text x="232" y="62" fill="#16406b">eruption</text></g><path d="M200 230c-30-20-60-10-80 0M200 230c30-20 60-10 80 0" stroke="#ffd54a" stroke-width="3" fill="none" stroke-dasharray="6 5"/></svg>`,
+land: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><rect y="190" width="400" height="70" fill="#e2732e"/><rect x="0" y="150" width="120" height="40" fill="#8a5a33"/><path d="M120 190V70h90v120z" fill="#9b6a3e"/><path d="M120 70l45-30 45 30z" fill="#fff"/><rect x="210" y="150" width="190" height="40" fill="#8a5a33"/><path d="M250 190v-20h80v20z" fill="#cfe4f5"/><path d="M250 170h80v20h-80z" fill="#6b8f4e"/><path d="M165 186V100" stroke="#fff" stroke-width="5"/><path d="M155 112l10-14 10 14" fill="#fff"/><path d="M290 150v18" stroke="#16406b" stroke-width="5"/><path d="M280 160l10 12 10-12" fill="#16406b"/><g font-family="Poppins,Arial" font-size="16" font-weight="700" fill="#16406b"><text x="122" y="26">block rises = mountain</text><text x="240" y="232" fill="#fff">block slips = valley</text></g></svg>`,
+quake: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><rect y="150" width="400" height="110" fill="#8a5a33"/><g fill="none" stroke="#ffd54a" stroke-width="4"><circle cx="200" cy="215" r="18"/><circle cx="200" cy="215" r="42" opacity=".8"/><circle cx="200" cy="215" r="70" opacity=".6"/><circle cx="200" cy="215" r="100" opacity=".4"/></g><circle cx="200" cy="215" r="6" fill="#ff5a1f"/><rect y="138" width="400" height="14" fill="#555"/><path d="M60 138l12 8-8 6M300 138l-8 7 10 7" stroke="#cfe4f5" stroke-width="3" fill="none"/><rect x="40" y="70" width="50" height="68" fill="#a7b3c2" transform="rotate(-6 65 138)"/><rect x="300" y="60" width="44" height="78" fill="#a7b3c2" transform="rotate(5 322 138)"/><path d="M150 138c0-30 10-50 20-60" stroke="#6b4226" stroke-width="7"/><circle cx="178" cy="72" r="20" fill="#4f9a55"/><g font-family="Poppins,Arial" font-size="15" font-weight="700" fill="#16406b"><text x="120" y="30">waves spread out like ripples</text></g></svg>`,
+records: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><rect x="20" y="30" width="200" height="200" rx="10" fill="#fff" stroke="#16406b" stroke-width="3"/><g stroke="#e8edf3" stroke-width="1"><path d="M30 70h180M30 110h180M30 150h180M30 190h180"/></g><path d="M30 130h40l5-6 5 10 5-8 5 6h10l4-30 6 60 6-80 6 90 6-60 6 40 6-20 5 8h10l5-5 5 5h40" fill="none" stroke="#c2412d" stroke-width="2.5"/><text x="34" y="52" font-family="Poppins,Arial" font-size="13" font-weight="700" fill="#16406b">earthquake waves</text><path d="M250 20c10 30 0 50 15 80s30 50 25 90 30 50 40 60h70V20z" fill="#e8e2cf"/><path d="M250 20c10 30 0 50 15 80s30 50 25 90 30 50 40 60H230V20z" fill="#3d8fc6"/><path d="M280 30c5 40 10 70 30 110s25 70 45 110" stroke="#c2412d" stroke-width="4" stroke-dasharray="8 6" fill="none"/><g font-family="Poppins,Arial" font-size="13" font-weight="700"><text x="300" y="44" fill="#16406b">California</text><text x="238" y="240" fill="#fff">ocean</text><text x="316" y="200" fill="#c2412d">plates meet</text></g></svg>`,
+during: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><g font-family="Fredoka,Poppins,Arial" font-weight="700" text-anchor="middle"><g transform="translate(15 30)"><rect width="115" height="200" rx="14" fill="#fff" stroke="#16406b" stroke-width="3"/><text x="57" y="36" font-size="24" fill="#c2412d">1 DROP</text><path d="M57 60v80" stroke="#16406b" stroke-width="10"/><path d="M30 120l27 32 27-32" fill="#16406b"/><rect x="18" y="165" width="80" height="8" fill="#8a5a33"/></g><g transform="translate(142 30)"><rect width="115" height="200" rx="14" fill="#fff" stroke="#16406b" stroke-width="3"/><text x="57" y="36" font-size="24" fill="#c2412d">2 COVER</text><rect x="15" y="80" width="85" height="12" fill="#8a5a33"/><rect x="22" y="92" width="8" height="70" fill="#8a5a33"/><rect x="85" y="92" width="8" height="70" fill="#8a5a33"/><path d="M57 145l-14 14h28z" fill="#3d8fc6"/><text x="57" y="190" font-size="14" fill="#16406b">get under</text></g><g transform="translate(269 30)"><rect width="115" height="200" rx="14" fill="#fff" stroke="#16406b" stroke-width="3"/><text x="57" y="36" font-size="24" fill="#c2412d">3 HOLD</text><rect x="15" y="80" width="85" height="12" fill="#8a5a33"/><rect x="22" y="92" width="8" height="70" fill="#8a5a33"/><rect x="85" y="92" width="8" height="70" fill="#8a5a33"/><path d="M75 95c8 0 10 8 10 20" stroke="#3d8fc6" stroke-width="8" fill="none" stroke-linecap="round"/><text x="57" y="190" font-size="14" fill="#16406b">hold on tight</text></g></g></svg>`,
+kit: `<svg viewBox="0 0 400 260"><rect width="400" height="260" fill="#cfe4f5"/><rect x="40" y="70" width="320" height="185" rx="16" fill="#c2412d"/><rect x="150" y="50" width="100" height="30" rx="10" fill="none" stroke="#8f2a1c" stroke-width="10"/><g font-family="Poppins,Arial" font-size="12" font-weight="700" text-anchor="middle" fill="#16406b"><rect x="60" y="95" width="40" height="80" rx="10" fill="#bfe3ff"/><rect x="70" y="85" width="20" height="12" fill="#3d8fc6"/><text x="80" y="195" fill="#fff">water</text><rect x="115" y="120" width="50" height="55" rx="6" fill="#e6e6e6"/><rect x="115" y="135" width="50" height="22" fill="#f6d34a"/><text x="140" y="190" fill="#fff">canned</text><text x="140" y="204" fill="#fff">food</text><rect x="180" y="110" width="65" height="65" rx="8" fill="#fff"/><path d="M212 122v42M191 143h42" stroke="#c2412d" stroke-width="10"/><text x="212" y="190" fill="#fff">first-aid</text><text x="212" y="204" fill="#fff">kit</text><rect x="258" y="130" width="52" height="18" rx="6" fill="#333"/><path d="M310 130l14-8v34l-14-8z" fill="#ffd54a"/><text x="285" y="195" fill="#fff">flashlight</text><rect x="70" y="205" width="22" height="12" fill="#333"/><rect x="96" y="205" width="22" height="12" fill="#333"/><text x="95" y="232" fill="#fff">batteries</text><rect x="245" y="200" width="80" height="30" rx="6" fill="#333"/><circle cx="262" cy="215" r="9" fill="#888"/><text x="285" y="246" fill="#fff">radio</text></g></svg>`,
+reread: `<svg viewBox="0 0 400 160"><rect width="400" height="160" fill="#cfe4f5"/><rect y="90" width="400" height="70" fill="#e2732e"/><path d="M0 90h190l-10-30H0z" fill="#8a5a33"/><path d="M400 90H210l10-30h180z" fill="#9b6a3e"/><path d="M200 90V40" stroke="#ff5a1f" stroke-width="8"/><g font-family="Poppins,Arial" font-size="15" font-weight="700" fill="#16406b"><text x="60" y="50">plate</text><text x="300" y="50">plate</text><text x="170" y="135" fill="#fff">magma</text></g></svg>`
+};
+
+const PAGES = [
+ {cover:true},
+ {sec:"Feeling the Earth Move", bp:106, art:"crust", cap:"Earth's crust is broken into big sections called plates.",
+  text:[`Have you ever felt the earth move? You might be walking down the street. All of a sudden, everything shakes and trembles. It's an earthquake! Why do earthquakes happen?`,
+        `Let's start by looking at Earth's ${kw("crust")}. The crust is fifty miles thick in some places. It is made of layers of rock and dirt. The crust has cracks in it. Over time, these cracks have divided the crust into big sections called ${kw("plates")}. There are seven big plates and many smaller ones.`],
+  q:"Reread the first paragraph. What clues tell you that this text will be organized by showing a cause and an effect?",
+  a:"The author asks, \"Why do earthquakes happen?\" The word why tells us the text will explain a cause. The earthquake (everything shakes and trembles) is the effect."},
+ {sec:"Shifting Plates", bp:107, art:"plates", cap:"Heat makes plates bump. Magma escapes and can build mountains.",
+  text:[`The plates shift around. Much of the time they shift so slowly that you don't feel them move. It can take a year for the plates to move just an inch.`,
+        `Heat from deep inside Earth makes these big rock plates rub and bump into each other. Cracks in the plates grow bigger. Then melted rock, which is called ${kw("magma")}, can escape. This is called an ${kw("eruption")}. Over time, magma from eruptions builds up. It can make new mountains.`],
+  q:"What makes the big rock plates rub and bump into each other? What makes new mountains?",
+  a:"Heat from deep inside Earth makes the plates rub and bump. Magma from eruptions builds up over time and makes new mountains."},
+ {sec:"Making Landforms", bp:108, art:"land", cap:"Blocks of rock rise up or slip down.",
+  text:[`The plates press together in some places. They can twist and bend. One plate may slip under another. Big blocks of rock may rise or fall.`,
+        `These shifting plates make many of the ${kw("landforms")} we see. Blocks of rock can rise up to form mountains. Blocks can slip down to make valleys.`],
+  q:"What causes mountains to form? What causes valleys to form?",
+  a:"When plates press together, blocks of rock rise up and form mountains. When blocks of rock slip down, they make valleys."},
+ {sec:"Plates and Earthquakes", bp:109, art:"quake", cap:"Earthquake waves spread out like ripples on a pond.",
+  text:[`Plates usually shift very slowly. Sometimes they slip or crack all of a sudden. The result is an earthquake.`,
+        `All earthquakes send out waves, like ripples on a pond. An earthquake can be so small that you can't feel it. A stronger earthquake sends out bigger waves. These can be felt for hundreds of miles. Strong earthquakes can harm people and animals. They can bring down trees and crack roads. Big buildings can also fall down, leaving nothing but ${kw("rubble")}.`],
+  q:"What transition words do you see on this page? What do they tell you?",
+  a:"Usually, Sometimes, all of a sudden, and The result is. They tell when things happen, and \"The result is\" shows a cause and its effect (plates slip, so there is an earthquake)."},
+ {sec:"Earthquake Records", bp:110, art:"records", cap:"Scientists record earthquake waves. Many earthquakes happen where plates meet, like along California's coast.",
+  text:[`Scientists keep records of earthquake waves. The records tell us where earthquakes happened and how strong they were.`,
+        `Studying past earthquakes helps us guess where an earthquake may happen. Many happen where plates come together. Two big plates press together along the coast of California. Earthquakes often shake up this area. Some of the bigger ones can cause a lot of ${kw("wreckage")}.`],
+  q:"How do powerful earthquakes cause a lot of wreckage?",
+  a:"They send out big waves that can be felt for hundreds of miles. The shaking brings down trees, cracks roads, and makes buildings fall, leaving rubble."},
+ {sec:"During an Earthquake", bp:111, art:"during", cap:"Remember the order: drop, cover, and hold on.",
+  text:[`What should you do when an earthquake starts?`,
+        `Stay calm. If you're outside, move away from things that can fall. Falling ${kw("debris")} could hurt you.`,
+        `If you're inside, think of your safety first. Don't worry about your ${kw("possessions")}. You'll stay safe if you remember to drop, cover, and hold on. First, drop to the floor. Second, get under something for cover. Third, take hold of something strong.`],
+  q:"If you're inside, what is the first thing you should do when an earthquake strikes?",
+  a:"First, drop to the floor. (Then get under something for cover, and then hold on to something strong.)"},
+ {sec:"After an Earthquake", bp:112, art:"kit", cap:"An earthquake kit: water, food, a first-aid kit, a flashlight, a radio, and batteries.",
+  text:[`After an earthquake, make sure that everyone is okay. You might smell gas or hear a hissing sound. If you do, it may mean that a gas line has cracked. Open a window and go outside.`,
+        `You should be ready for a big earthquake. Put together a kit of things you may need. Your kit should have water, food, and a first-aid kit.`,
+        `If you're scared, tell an adult how you feel. Earthquakes can be scary, but they last only a few seconds.`],
+  q:"What should you do if you smell gas or hear a hissing sound after an earthquake?",
+  a:"A gas line may have cracked, so open a window and go outside."},
+ {reread:true, bp:113, qs:[
+  ["What happens first: cracks form in the Earth's crust, or rock plates rub and bump into each other?","page 107",
+   "First, heat makes the rock plates rub and bump into each other. Then the cracks in the plates grow bigger."],
+  ["Name two things that can happen during a strong earthquake.","page 109",
+   "Any two: people and animals can be harmed, trees come down, roads crack, buildings fall down."],
+  ["Why must \"drop, cover, and hold on\" be done in that order?","page 111",
+   "You drop first so you don't fall down. Then you get under something so falling things can't hit you. Then you hold on so your cover doesn't move away from you."],
+  ["What can scientists learn from studying past earthquakes? Explain.","page 110",
+   "They learn where earthquakes happened and how strong they were. This helps them guess where the next earthquake may happen, like where plates come together along California's coast."]]}
+];
+
+const NKEY = "eotm-notes-";
+let cur = 0;
+const book = document.getElementById("book");
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+function rrBox(id, q, a, label) {
+  return `<div class="rr"><div class="head"><b>READ &amp; RESPOND</b><span>${label}</span></div>
+    <div class="qt">${q}</div>
+    <textarea id="t-${id}" placeholder="Class answer: type what we figure out together..."></textarea>
+    <div class="tools"><button class="sm" data-show="s-${id}" type="button">Teacher: show sample answer</button></div>
+    <div class="sample" id="s-${id}"><b>Sample answer:</b> ${esc(a)}</div></div>`;
+}
+
+function render(dir) {
+  const p = PAGES[cur];
+  let h;
+  if (p.cover) {
+    h = `<div class="cover"><div class="mod">MODULE 5 &middot; WEEK 2 &middot; READ-ALOUD</div><h2>Earth on the Move</h2><div class="by">by Estelle Kleinman</div>
+      <div class="art">${SVG.cover}</div>
+      <ul class="how"><li>Flip through the book with <b>Next</b> and <b>Back</b>, or the arrow keys.</li>
+      <li>Tap a <b style="color:var(--key)">red word</b> to see what it means.</li>
+      <li>Answer each <b style="color:var(--rr)">Read &amp; Respond</b> question together as a class.</li></ul></div>`;
+  } else if (p.reread) {
+    h = `<span class="chip">Reread and Respond</span><span class="pnum">Book page ${p.bp}</span>
+      <h2 class="sec">Reread and Respond</h2><div class="art" style="margin-bottom:14px">${SVG.reread}</div>
+      <div class="rr reread">` + p.qs.map((q, i) => `<div class="q"><div class="n">${i + 1}</div><div>
+        <div class="qt">${q[0]}</div>
+        <textarea id="t-r${i}" placeholder="Class answer..."></textarea>
+        <div class="tools"><button class="sm" data-show="h-${i}" type="button">Hint</button><button class="sm" data-show="s-r${i}" type="button">Teacher: show sample answer</button></div>
+        <div class="hint" id="h-${i}">For clues, see ${q[1]}.</div>
+        <div class="sample" id="s-r${i}"><b>Sample answer:</b> ${esc(q[2])}</div></div></div>`).join("") + `</div>`;
+  } else {
+    h = `<div class="grid"><div><span class="chip">Page ${cur} of ${PAGES.length - 2}</span><span class="pnum">Book page ${p.bp}</span>
+      <button class="listen" id="listen" type="button">&#128264; Listen</button>
+      <h2 class="sec">${p.sec}</h2><div class="story">${p.text.map(t => `<p>${t}</p>`).join("")}</div></div>
+      <div><div class="art">${SVG[p.art]}</div><div class="cap">${p.cap}</div>${rrBox(cur, p.q, p.a, "Text Structure")}</div></div>`;
+  }
+  book.innerHTML = `<div class="page${dir ? (dir > 0 ? " flip-next" : " flip-prev") : ""}">${h}</div>`;
+  book.querySelectorAll("textarea").forEach(t => {
+    t.value = localStorage.getItem(NKEY + t.id) || "";
+    t.addEventListener("input", () => localStorage.setItem(NKEY + t.id, t.value));
+  });
+  book.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
+    const el = document.getElementById(b.dataset.show); el.classList.toggle("show");
+    if (b.textContent.startsWith("Teacher")) b.textContent = el.classList.contains("show") ? "Hide sample answer" : "Teacher: show sample answer";
+  });
+  const L = document.getElementById("listen");
+  if (L) L.onclick = () => {
+    if (!("speechSynthesis" in window)) return;
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); L.innerHTML = "&#128264; Listen"; return; }
+    const u = new SpeechSynthesisUtterance(p.sec + ". " + book.querySelector(".story").innerText);
+    u.rate = .9; u.onend = () => L.innerHTML = "&#128264; Listen"; L.innerHTML = "&#9632; Stop"; speechSynthesis.speak(u);
+  };
+  document.getElementById("prev").disabled = cur === 0;
+  const nx = document.getElementById("next");
+  nx.disabled = cur === PAGES.length - 1;
+  nx.innerHTML = cur === 0 ? "Open the book &#8594;" : "Next &#8594;";
+  document.getElementById("mid").textContent = cur === 0 ? "Cover" : (p.reread ? "Reread and Respond" : p.sec);
+  document.getElementById("prog").style.width = (cur / (PAGES.length - 1) * 100) + "%";
+  document.getElementById("dots").innerHTML = PAGES.map((_, i) => `<button type="button" aria-label="Go to page ${i}" class="${i === cur ? "on" : ""}" data-i="${i}"></button>`).join("");
+  document.querySelectorAll("#dots button").forEach(d => d.onclick = () => go(+d.dataset.i - cur));
+  window.scrollTo({top: 0});
+}
+function go(d) {
+  const n = cur + d; if (n < 0 || n >= PAGES.length || d === 0) return;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  hideTip(); cur = n; render(d);
+}
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1);
+});
+let tip;
+function hideTip() { if (tip) { tip.remove(); tip = null; } }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".kw"); hideTip(); if (!b) return;
+  tip = document.createElement("div"); tip.className = "tip";
+  tip.innerHTML = `<b>${b.textContent}</b>: ${KW[b.dataset.k]}`;
+  document.body.appendChild(tip);
+  const r = b.getBoundingClientRect(), tw = Math.min(300, innerWidth - 20);
+  tip.style.left = Math.max(10, Math.min(r.left, innerWidth - tw - 10)) + "px";
+  tip.style.top = (r.bottom + 8) + "px";
+  e.stopPropagation();
+});
+render(0);
+</script>
+</body>
+</html>
