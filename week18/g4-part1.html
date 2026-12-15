@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--main:#16406b;--accent:#3d8fc6;--soft:#eef4fa;--card:#fff;--vocab:#c2412d;--ink:#1c2733;--tint:#dce8f4;--ok:#1f7a3a;--warn:#b5651d}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soft);color:var(--ink);font-family:Poppins,Arial,sans-serif;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.top h1{font-family:Fredoka,Poppins,sans-serif;font-size:20px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who{font-size:13px;opacity:.9}
+.bar{height:6px;background:rgba(255,255,255,.25)}
+.bar>div{height:100%;background:var(--accent);transition:width .4s}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 110px}
+.book{perspective:1600px}
+.page{background:var(--card);border-radius:18px;box-shadow:0 6px 0 var(--tint),0 10px 30px rgba(0,0,0,.08);padding:22px;transform-origin:left center}
+.flip-next{animation:flipNext .45s ease}
+.flip-prev{animation:flipPrev .45s ease}
+@keyframes flipNext{from{transform:rotateY(-70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@keyframes flipPrev{from{transform:rotateY(70deg);opacity:.2}to{transform:rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.flip-next,.flip-prev{animation:none}}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.chip{display:inline-block;background:var(--accent);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.pnum{font-family:Fredoka,sans-serif;color:var(--main);font-weight:600;font-size:15px;margin-left:8px}
+.art{border-radius:14px;overflow:hidden;border:3px solid var(--main);margin:12px 0 14px;line-height:0}
+.art{background:var(--tint)}.art svg{width:100%;height:auto;max-height:38vh;display:block}
+.story p{margin:0 0 .85em}
+.g3 .story{font-size:21px;line-height:1.65}
+.g4 .story{font-size:18px;line-height:1.65}
+.vw{color:var(--vocab);font-weight:700;background:none;border:none;padding:0;font-size:inherit;border-bottom:2px dotted var(--vocab)}
+.tip{position:fixed;z-index:20;max-width:300px;background:#fff;border:2px solid var(--vocab);border-radius:12px;padding:10px 12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--vocab)}
+.listen{background:var(--tint);border:none;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:600;color:var(--main);margin-left:8px}
+.qpanel{background:var(--soft);border:2px dashed var(--accent);border-radius:16px;padding:16px 18px}
+.qpanel h2{font-family:Fredoka,sans-serif;font-size:19px;color:var(--main);margin:0 0 8px}
+.q{margin:14px 0 18px}
+.q .qt{font-weight:600;margin-bottom:8px}
+.g3 .q .qt{font-size:18px}.g4 .q .qt{font-size:16.5px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid var(--tint);border-radius:12px;padding:11px 14px;margin:7px 0;font-size:16px;color:var(--ink);min-height:48px}
+.g3 .opt{font-size:17px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--main);font-weight:700;display:grid;place-items:center}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--main);background:var(--tint)}
+.opt.sel .l{background:var(--main);color:#fff}
+textarea{width:100%;min-height:110px;border:2px solid var(--tint);border-radius:12px;padding:10px 12px;font-family:inherit;font-size:16px;color:var(--ink);resize:vertical;background:#fff}
+textarea:focus,input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.count{font-size:12px;color:#777;text-align:right}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--tint);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 18px;z-index:6}
+.btn{border:none;border-radius:12px;padding:12px 22px;font-size:17px;font-weight:600;min-height:50px}
+.btn.primary{background:var(--main);color:#fff}
+.btn.ghost{background:var(--tint);color:var(--main)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.nav[hidden]{display:none}
+.need{font-size:14px;color:var(--warn);text-align:center;flex:1}
+.start{max-width:640px;margin:0 auto;text-align:center}
+.start h2{font-family:Fredoka,sans-serif;font-size:34px;color:var(--main);margin:8px 0 2px}
+.start .sub{color:var(--accent);font-weight:600;margin-bottom:14px}
+.field{text-align:left;margin:14px 0}
+.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input{width:100%;font-size:18px;padding:12px;border:2px solid var(--tint);border-radius:12px;font-family:inherit}
+.how{text-align:left;background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;margin:14px 0}
+.how li{margin:4px 0}
+.review li{margin:6px 0}
+.done{text-align:center;max-width:620px;margin:0 auto}
+.done h2{font-family:Fredoka,sans-serif;color:var(--main);font-size:32px;margin:8px 0}
+.score{font-family:Fredoka,sans-serif;font-size:54px;color:var(--ok);margin:6px 0}
+.err{color:#b00020;font-weight:600}
+.small{font-size:13px;color:#666}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots span.on{background:#fff}
+.dots span.doneq{background:var(--accent)}
+.teach{margin-top:26px;border-top:2px dashed var(--tint);padding-top:12px}
+.tlink{background:none;border:none;color:#8a96a3;font-size:13px;text-decoration:underline}
+.tbox{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tbox input{font-size:20px;width:120px;padding:8px;border:2px solid var(--tint);border-radius:10px;text-align:center;letter-spacing:.2em;font-family:inherit}
+.report{text-align:left;max-width:900px;margin:0 auto}
+.report h2{font-family:Fredoka,sans-serif;color:var(--main);margin:4px 0}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.sum div{background:var(--soft);border-radius:12px;padding:10px 14px;flex:1;min-width:130px}
+.sum b{display:block;font-family:Fredoka,sans-serif;font-size:28px;color:var(--main)}
+.ri{border:2px solid var(--tint);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.ri.right{border-color:#9fd3ad;background:#f1faf3}.ri.wrong{border-color:#efb1a8;background:#fdf3f1}
+.ri .lab{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase}
+.ri .ans{margin-top:4px}.ri .key{margin-top:4px;color:#555;font-size:14px}
+.ri .mark{font-weight:700}.ri.right .mark{color:var(--ok)}.ri.wrong .mark{color:#b00020}
+@media print{.nav,.top,.noprint{display:none!important}.page{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="top"><h1 id="ttl"></h1><div class="dots" id="dots"></div><div class="who" id="who"></div></div>
+<div class="bar"><div id="prog" style="width:0"></div></div>
+<main class="wrap" id="app"></main>
+<nav class="nav" id="nav" hidden>
+  <button class="btn ghost" id="back">&#8592; Back</button>
+  <div class="need" id="need"></div>
+  <button class="btn primary" id="next">Next page &#8594;</button>
+</nav>
+<script>
+/* Standalone story reader: no sign-in and no internet connection to any server.
+   Answers stay on the student's device. After "Turn In" the student cannot change anything
+   and does not see a score. The teacher types the teacher code on the finished screen to see
+   the score and every answer. The answer key is locked with the teacher code. */
+var BOOK = {"grade": 4, "title": "The Mystery of the Missing Red Boat", "subtitle": "A Museum Mystery", "theme": {"main": "#16406b", "accent": "#3d8fc6", "soft": "#eef4fa", "card": "#ffffff", "vocab": "#c2412d", "ink": "#1c2733", "tint": "#dce8f4"}, "vocab": {"curator": "the person in charge of the art or objects in a museum", "foreground": "the part of a picture that looks closest to the viewer", "background": "the things shown behind the main subject of a picture", "rhythmic": "having a pattern of sounds, movements, or beats that repeats", "distinctive": "standing out in a way that makes it different or unusual", "highlight": "to call attention to something", "horizontal": "level with the ground, going side to side"}, "part": "Part 1", "offset": 0, "total": 14, "lockname": "The Mystery of the Missing Red Boat - Part 1", "recap": "", "finalNote": "Answer these questions in complete sentences.", "pages": [{"skill": "Characters and Setting", "text": "Nadia had always wondered what happened inside the Lakeview Art Museum after the doors closed. This winter break, she was going to find out.\n\nHer aunt, Rana Haddad, was the museum's curator. A curator is the person in charge of the art and objects in a museum. Aunt Rana decided which paintings to show, where each one should hang, and how to keep every piece safe.\n\n\"Tomorrow we open a brand-new exhibit called Land and Sea,\" Aunt Rana said as she unlocked the side door. \"Every painting is a landscape: mountains, fields, rivers, and lakes. I could use an extra pair of sharp eyes to help me get ready.\"\n\nNadia pulled a small notebook from her coat pocket. \"Sharp eyes reporting for duty,\" she said. She had no idea how much those eyes would be needed.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#cfe2ee\" /><rect x=\"0\" y=\"190\" width=\"400\" height=\"30\" rx=\"0\" fill=\"#9aa8b6\" /><rect x=\"60\" y=\"60\" width=\"280\" height=\"130\" rx=\"0\" fill=\"#ece4d4\" /><rect x=\"50\" y=\"48\" width=\"300\" height=\"16\" rx=\"0\" fill=\"#c9bba0\" /><text x=\"200\" y=\"44\" font-size=\"16\" fill=\"#16406b\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">LAKEVIEW ART MUSEUM</text><rect x=\"80\" y=\"80\" width=\"40\" height=\"60\" rx=\"3\" fill=\"#9fc4dc\" /><rect x=\"150\" y=\"80\" width=\"40\" height=\"60\" rx=\"3\" fill=\"#9fc4dc\" /><rect x=\"220\" y=\"80\" width=\"40\" height=\"60\" rx=\"3\" fill=\"#9fc4dc\" /><rect x=\"290\" y=\"80\" width=\"40\" height=\"60\" rx=\"3\" fill=\"#9fc4dc\" /><rect x=\"180\" y=\"140\" width=\"40\" height=\"50\" rx=\"3\" fill=\"#7a5a3a\" /><circle cx=\"214\" cy=\"166\" r=\"3\" fill=\"#f0c040\" /><rect x=\"130\" y=\"150\" width=\"30\" height=\"30\" rx=\"2\" fill=\"#16406b\" /><text x=\"145\" y=\"170\" font-size=\"6\" fill=\"#fff\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">LAND</text><rect x=\"240\" y=\"150\" width=\"30\" height=\"30\" rx=\"2\" fill=\"#16406b\" /><text x=\"255\" y=\"170\" font-size=\"6\" fill=\"#fff\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">SEA</text><circle cx=\"340\" cy=\"28\" r=\"14\" fill=\"#fff6c9\" /></svg>", "qs": [{"id": "a1", "type": "mc", "q": "What is a curator's job?", "options": ["To clean the museum at night", "To sell tickets at the front door", "To be in charge of the art and objects in a museum", "To paint pictures for the museum"]}, {"id": "a2", "type": "mc", "q": "Where does most of this story take place?", "options": ["At Nadia's school", "At a lake in the mountains", "At the public library", "At the Lakeview Art Museum"]}, {"id": "a3", "type": "mc", "q": "What does the last sentence on this page suggest?", "options": ["Nadia will lose her notebook", "Something will happen that needs Nadia's careful looking", "The museum will close forever", "Nadia will go home early"]}]}, {"skill": "Key Details", "text": "The most important painting in the exhibit was called Morning on Clearwater Lake. It was painted long ago by an artist named Elena Marsh.\n\n\"Elena Marsh had a very distinctive style,\" Aunt Rana explained. \"Her paintings stand out from all the others. Look at the water. She painted it with long, flat, horizontal brushstrokes that stretch from side to side, like the lines on notebook paper.\"\n\nNadia studied the picture in the museum's catalog, a book with a photo of every painting in the exhibit. She could see a wooden dock, tall green reeds, misty hills, and one tiny red boat floating far away on the lake.\n\n\"The red boat is my favorite part,\" Nadia said. \"It is so small, but you can't stop looking at it.\"\n\nAunt Rana smiled. \"That is exactly what Elena Marsh wanted.\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#eef4fa\" /><rect x=\"40\" y=\"30\" width=\"320\" height=\"165\" rx=\"4\" fill=\"#fff\" stroke=\"#16406b\" stroke-width=\"3\"/><line x1=\"200\" y1=\"30\" x2=\"200\" y2=\"195\" stroke=\"#16406b\" stroke-width=\"2\" stroke-linecap=\"round\" /><g transform=\"translate(60 52) scale(0.7 0.707692)\"><rect x=\"-8\" y=\"-8\" width=\"216\" height=\"146\" rx=\"4\" fill=\"#b8862b\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"130\" rx=\"0\" fill=\"#f2e6c9\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"60\" rx=\"0\" fill=\"#cfe2ee\" /><path d=\"M0 60 q30 -30 60 -12 q30 -26 70 -4 q40 -22 70 6 l0 10 l-200 0 z\" fill=\"#b7c9c4\"/><rect x=\"0\" y=\"60\" width=\"200\" height=\"70\" rx=\"0\" fill=\"#6fa3c2\" /><line x1=\"4\" y1=\"68\" x2=\"190\" y2=\"68\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"78\" x2=\"180\" y2=\"78\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"4\" y1=\"88\" x2=\"170\" y2=\"88\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"98\" x2=\"190\" y2=\"98\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"4\" y1=\"108\" x2=\"180\" y2=\"108\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"118\" x2=\"170\" y2=\"118\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><path d=\"M120 70 l16 0 l-3 4 l-10 0 z\" fill=\"#d63a2f\"/><line x1=\"128\" y1=\"70\" x2=\"128\" y2=\"62\" stroke=\"#7a4a2a\" stroke-width=\"1\" stroke-linecap=\"round\" /><rect x=\"0\" y=\"104\" width=\"80\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"10\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"60\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><line x1=\"150\" y1=\"130\" x2=\"147\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"156\" y1=\"130\" x2=\"154\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"162\" y1=\"130\" x2=\"161\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"168\" y1=\"130\" x2=\"165\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"174\" y1=\"130\" x2=\"172\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"180\" y1=\"130\" x2=\"179\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"186\" y1=\"130\" x2=\"183\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"192\" y1=\"130\" x2=\"190\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"198\" y1=\"130\" x2=\"197\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g><text x=\"290\" y=\"70\" font-size=\"13\" fill=\"#16406b\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Morning on</text><text x=\"290\" y=\"88\" font-size=\"13\" fill=\"#16406b\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Clearwater Lake</text><text x=\"290\" y=\"110\" font-size=\"11\" fill=\"#555\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">Elena Marsh</text><circle cx=\"149\" cy=\"104\" r=\"14\" fill=\"none\" stroke=\"#c2412d\" stroke-width=\"3\"/><text x=\"130\" y=\"172\" font-size=\"11\" fill=\"#c2412d\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">tiny red boat</text></svg>", "qs": [{"id": "b1", "type": "mc", "q": "What makes Elena Marsh's style distinctive?", "options": ["Bright purple skies in every painting", "Thick black outlines around everything", "Long, flat, horizontal brushstrokes in the water", "Very tiny paintings"]}, {"id": "b2", "type": "mc", "q": "The brushstrokes are horizontal. What does horizontal mean?", "options": ["Very dark in color", "Straight up and down", "Level with the ground, going side to side", "Curly and round"]}, {"id": "b3", "type": "mc", "q": "What is Nadia's favorite part of the painting?", "options": ["The wooden dock", "The gold frame", "The misty hills", "The tiny red boat far out on the lake"]}]}, {"skill": "Text Clues: Word Meaning", "text": "Aunt Rana pointed at the catalog photo. \"Artists plan a painting in layers,\" she said. \"The foreground is the part that looks closest to you. In this painting, the dock and the reeds are in the foreground.\"\n\nShe moved her finger up the page. \"The background is everything farther away, behind the main subject. Here, the misty hills and the sky make up the background.\"\n\n\"So the red boat is in the background too,\" Nadia said, \"because it is far out on the water.\"\n\n\"Exactly. Painters make things in the background smaller and paler so they seem far away. Things in the foreground are bigger and brighter.\"\n\nNadia wrote the words foreground and background in her notebook. Then she drew a quick sketch of the lake with arrows pointing to each layer.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#eef4fa\" /><g transform=\"translate(80 26) scale(1.1 1.1)\"><rect x=\"-8\" y=\"-8\" width=\"216\" height=\"146\" rx=\"4\" fill=\"#b8862b\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"130\" rx=\"0\" fill=\"#f2e6c9\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"60\" rx=\"0\" fill=\"#cfe2ee\" /><path d=\"M0 60 q30 -30 60 -12 q30 -26 70 -4 q40 -22 70 6 l0 10 l-200 0 z\" fill=\"#b7c9c4\"/><rect x=\"0\" y=\"60\" width=\"200\" height=\"70\" rx=\"0\" fill=\"#6fa3c2\" /><line x1=\"4\" y1=\"68\" x2=\"190\" y2=\"68\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"78\" x2=\"180\" y2=\"78\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"4\" y1=\"88\" x2=\"170\" y2=\"88\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"98\" x2=\"190\" y2=\"98\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"4\" y1=\"108\" x2=\"180\" y2=\"108\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"118\" x2=\"170\" y2=\"118\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><path d=\"M120 70 l16 0 l-3 4 l-10 0 z\" fill=\"#d63a2f\"/><line x1=\"128\" y1=\"70\" x2=\"128\" y2=\"62\" stroke=\"#7a4a2a\" stroke-width=\"1\" stroke-linecap=\"round\" /><rect x=\"0\" y=\"104\" width=\"80\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"10\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"60\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><line x1=\"150\" y1=\"130\" x2=\"147\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"156\" y1=\"130\" x2=\"154\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"162\" y1=\"130\" x2=\"161\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"168\" y1=\"130\" x2=\"165\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"174\" y1=\"130\" x2=\"172\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"180\" y1=\"130\" x2=\"179\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"186\" y1=\"130\" x2=\"183\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"192\" y1=\"130\" x2=\"190\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"198\" y1=\"130\" x2=\"197\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g><text x=\"345\" y=\"46\" font-size=\"11\" fill=\"#16406b\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">BACKGROUND</text><line x1=\"310\" y1=\"50\" x2=\"280\" y2=\"70\" stroke=\"#16406b\" stroke-width=\"2\" stroke-linecap=\"round\" /><text x=\"50\" y=\"200\" font-size=\"11\" fill=\"#c2412d\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">FOREGROUND</text><line x1=\"70\" y1=\"190\" x2=\"110\" y2=\"160\" stroke=\"#c2412d\" stroke-width=\"2\" stroke-linecap=\"round\" /></svg>", "qs": [{"id": "c1", "type": "mc", "q": "What is in the foreground of Morning on Clearwater Lake?", "options": ["The dock and the reeds", "The sky", "The misty hills", "The red boat"]}, {"id": "c2", "type": "mc", "q": "Why do painters make things in the background smaller and paler?", "options": ["To save paint", "So they seem far away", "So people will not see them", "Because they are not important"]}, {"id": "c3", "type": "mc", "q": "Where in the painting is the red boat?", "options": ["In the foreground", "On the dock", "On the frame", "In the background"]}]}, {"skill": "Setting Details", "text": "That evening, the museum was quiet except for the rhythmic hum of the floor-cleaning machine. It whirred, paused, and whirred again as it moved down the long hallway.\n\nNadia helped Aunt Rana place small cards next to each painting. Each card told the painting's name, the artist, and the year it was made.\n\nThen Aunt Rana climbed a short ladder to aim the ceiling lights. \"Lights can highlight a painting,\" she said. \"When a bright beam shines on one special part, visitors notice it first.\"\n\nShe aimed a soft spotlight at the wall where Morning on Clearwater Lake would hang. The painting itself was still packed in a wooden crate. Two art movers would unpack it and hang it early the next morning.\n\n\"Get some sleep,\" Aunt Rana said. \"Opening day starts early.\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#3b4b63\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#2c3646\" /><rect x=\"150\" y=\"40\" width=\"110\" height=\"80\" rx=\"3\" fill=\"#4a5d7a\" stroke=\"#6c82a3\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/><path d=\"M205 10 l-60 110 l120 0 z\" fill=\"#fff6c9\" opacity=\".55\"/><rect x=\"193\" y=\"2\" width=\"24\" height=\"14\" rx=\"4\" fill=\"#333\" /><rect x=\"30\" y=\"110\" width=\"100\" height=\"64\" rx=\"4\" fill=\"#d9b77e\" /><rect x=\"30\" y=\"126\" width=\"100\" height=\"2\" rx=\"0\" fill=\"#b8955e\" /><rect x=\"30\" y=\"142\" width=\"100\" height=\"2\" rx=\"0\" fill=\"#b8955e\" /><rect x=\"30\" y=\"158\" width=\"100\" height=\"2\" rx=\"0\" fill=\"#b8955e\" /><line x1=\"34\" y1=\"114\" x2=\"126\" y2=\"170\" stroke=\"#b8955e\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"30\" y=\"110\" width=\"100\" height=\"64\" rx=\"4\" fill=\"none\" stroke=\"#8f6b3a\" stroke-width=\"4\"/><rect x=\"300\" y=\"140\" width=\"80\" height=\"34\" rx=\"8\" fill=\"#d98a1c\" /><circle cx=\"315\" cy=\"178\" r=\"8\" fill=\"#222\" /><circle cx=\"365\" cy=\"178\" r=\"8\" fill=\"#222\" /><text x=\"340\" y=\"125\" font-size=\"11\" fill=\"#cfe2ee\" font-weight=\"600\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">~ hum ~ hum ~</text><rect x=\"160\" y=\"100\" width=\"90\" height=\"14\" rx=\"2\" fill=\"#fff\" /></svg>", "qs": [{"id": "d1", "type": "mc", "q": "The cleaning machine made a \"rhythmic hum.\" What does rhythmic mean?", "options": ["Getting quieter until it stops", "Very loud and sudden", "Having a sound that repeats in a pattern", "Silent"]}, {"id": "d2", "type": "mc", "q": "How can lights highlight a painting?", "options": ["The light hides any mistakes", "The heat helps the paint dry", "The light keeps the painting warm", "A bright beam makes visitors notice it first"]}, {"id": "d3", "type": "mc", "q": "Why is the painting not hanging on the wall yet?", "options": ["It is still in a crate, and movers will hang it in the morning", "It is broken and being fixed", "Aunt Rana lost it", "It was sold to another museum"]}]}, {"skill": "Problem", "text": "The next morning, Nadia hurried into the gallery an hour before the doors opened. Morning on Clearwater Lake was hanging on the wall under its spotlight.\n\nShe stepped closer, excited to see her favorite tiny red boat in person. But something was wrong.\n\nShe looked at the background. The hills were there. The sky was there. But the red boat was gone. The lake was completely empty.\n\nNadia stepped even closer and studied the water. The brushstrokes were not long and horizontal at all. They were short, curly, and choppy, like little waves going in every direction.\n\nNadia's heart pounded. She flipped open the catalog to compare. The two pictures did not match.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#f4efe6\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#b98a55\" /><rect x=\"0\" y=\"166\" width=\"400\" height=\"6\" rx=\"0\" fill=\"#e3d6c0\" /><path d=\"M200 8 l-75 52 l150 0 z\" fill=\"#fff6c9\" opacity=\".55\"/><rect x=\"188\" y=\"0\" width=\"24\" height=\"14\" rx=\"4\" fill=\"#333\" /><g transform=\"translate(110 40) scale(0.9 0.9)\"><rect x=\"-8\" y=\"-8\" width=\"216\" height=\"146\" rx=\"4\" fill=\"#b8862b\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"130\" rx=\"0\" fill=\"#f2e6c9\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"60\" rx=\"0\" fill=\"#cfe2ee\" /><path d=\"M0 60 q30 -30 60 -12 q30 -26 70 -4 q40 -22 70 6 l0 10 l-200 0 z\" fill=\"#b7c9c4\"/><rect x=\"0\" y=\"60\" width=\"200\" height=\"70\" rx=\"0\" fill=\"#6fa3c2\" /><path d=\"M6 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M6 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M6 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><rect x=\"0\" y=\"104\" width=\"80\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"10\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"60\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><line x1=\"150\" y1=\"130\" x2=\"147\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"156\" y1=\"130\" x2=\"154\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"162\" y1=\"130\" x2=\"161\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"168\" y1=\"130\" x2=\"165\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"174\" y1=\"130\" x2=\"172\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"180\" y1=\"130\" x2=\"179\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"186\" y1=\"130\" x2=\"183\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"192\" y1=\"130\" x2=\"190\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"198\" y1=\"130\" x2=\"197\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g><circle cx=\"225\" cy=\"88\" r=\"16\" fill=\"none\" stroke=\"#c2412d\" stroke-width=\"3\" stroke-dasharray=\"5 4\"/><text x=\"225\" y=\"94\" font-size=\"18\" fill=\"#c2412d\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">?</text></svg>", "qs": [{"id": "e1", "type": "mc", "q": "What is missing from the painting on the wall?", "options": ["The wooden dock", "The sky", "The red boat", "The misty hills"]}, {"id": "e2", "type": "mc", "q": "How are the brushstrokes in this painting different?", "options": ["They are exactly the same", "They are short and choppy, not long and horizontal", "They are painted in gold", "They are much brighter"]}, {"id": "e3", "type": "mc", "q": "What does Nadia do to check what she sees?", "options": ["She touches the painting", "She compares the painting to the catalog photo", "She asks a visitor", "She takes the painting off the wall"]}]}, {"skill": "Character Traits", "text": "\"Aunt Rana!\" Nadia called. \"Come look!\"\n\nAunt Rana walked over, holding a cup of tea. She glanced at the painting, then stopped and set down her cup.\n\nNadia pointed. \"In the catalog, there's a red boat in the background. Here there's no boat. And Elena Marsh's distinctive brushstrokes are missing too. The water is all choppy.\"\n\nAunt Rana looked from the painting to the catalog and back again. Her voice was very quiet. \"You're right. This is not Morning on Clearwater Lake. Someone hung a different painting in its place. It looks a lot like the real one, but it is not.\"\n\n\"Then where is the real painting?\" Nadia asked.\n\nAs the curator, Aunt Rana was responsible for every work of art in the museum. Nadia could tell she was very worried.", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"220\" rx=\"0\" fill=\"#eef4fa\" /><g transform=\"translate(30 50) scale(0.75 0.753846)\"><rect x=\"-8\" y=\"-8\" width=\"216\" height=\"146\" rx=\"4\" fill=\"#b8862b\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"130\" rx=\"0\" fill=\"#f2e6c9\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"60\" rx=\"0\" fill=\"#cfe2ee\" /><path d=\"M0 60 q30 -30 60 -12 q30 -26 70 -4 q40 -22 70 6 l0 10 l-200 0 z\" fill=\"#b7c9c4\"/><rect x=\"0\" y=\"60\" width=\"200\" height=\"70\" rx=\"0\" fill=\"#6fa3c2\" /><line x1=\"4\" y1=\"68\" x2=\"190\" y2=\"68\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"78\" x2=\"180\" y2=\"78\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"4\" y1=\"88\" x2=\"170\" y2=\"88\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"98\" x2=\"190\" y2=\"98\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"4\" y1=\"108\" x2=\"180\" y2=\"108\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><line x1=\"18\" y1=\"118\" x2=\"170\" y2=\"118\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" stroke-linecap=\"round\" /><path d=\"M120 70 l16 0 l-3 4 l-10 0 z\" fill=\"#d63a2f\"/><line x1=\"128\" y1=\"70\" x2=\"128\" y2=\"62\" stroke=\"#7a4a2a\" stroke-width=\"1\" stroke-linecap=\"round\" /><rect x=\"0\" y=\"104\" width=\"80\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"10\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"60\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><line x1=\"150\" y1=\"130\" x2=\"147\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"156\" y1=\"130\" x2=\"154\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"162\" y1=\"130\" x2=\"161\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"168\" y1=\"130\" x2=\"165\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"174\" y1=\"130\" x2=\"172\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"180\" y1=\"130\" x2=\"179\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"186\" y1=\"130\" x2=\"183\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"192\" y1=\"130\" x2=\"190\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"198\" y1=\"130\" x2=\"197\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g><g transform=\"translate(222 50) scale(0.75 0.753846)\"><rect x=\"-8\" y=\"-8\" width=\"216\" height=\"146\" rx=\"4\" fill=\"#b8862b\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"130\" rx=\"0\" fill=\"#f2e6c9\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"60\" rx=\"0\" fill=\"#cfe2ee\" /><path d=\"M0 60 q30 -30 60 -12 q30 -26 70 -4 q40 -22 70 6 l0 10 l-200 0 z\" fill=\"#b7c9c4\"/><rect x=\"0\" y=\"60\" width=\"200\" height=\"70\" rx=\"0\" fill=\"#6fa3c2\" /><path d=\"M6 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M6 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M6 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><rect x=\"0\" y=\"104\" width=\"80\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"10\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"60\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><line x1=\"150\" y1=\"130\" x2=\"147\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"156\" y1=\"130\" x2=\"154\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"162\" y1=\"130\" x2=\"161\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"168\" y1=\"130\" x2=\"165\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"174\" y1=\"130\" x2=\"172\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"180\" y1=\"130\" x2=\"179\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"186\" y1=\"130\" x2=\"183\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"192\" y1=\"130\" x2=\"190\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"198\" y1=\"130\" x2=\"197\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g><text x=\"105\" y=\"30\" font-size=\"14\" fill=\"#16406b\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">CATALOG</text><text x=\"297\" y=\"30\" font-size=\"14\" fill=\"#16406b\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">ON THE WALL</text><text x=\"200\" y=\"108\" font-size=\"34\" fill=\"#c2412d\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">\u2260</text><text x=\"105\" y=\"185\" font-size=\"11\" fill=\"#1f7a3a\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">red boat  \u2022  long lines</text><text x=\"297\" y=\"185\" font-size=\"11\" fill=\"#c2412d\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">no boat  \u2022  choppy</text></svg>", "qs": [{"id": "f1", "type": "mc", "q": "Which TWO clues show the painting is not the real one?", "options": ["The paint is still wet, and it smells new", "There is no red boat, and the strokes are choppy instead of horizontal", "It is smaller and darker", "The frame is the wrong color, and the card is missing"]}, {"id": "f2", "type": "mc", "q": "Why is Aunt Rana so worried?", "options": ["She spilled her tea on the floor", "She is late for work", "She does not like the painting", "As curator, she is responsible for every work of art"]}, {"id": "f3", "type": "mc", "q": "Which word best describes Nadia in this part of the story?", "options": ["Bored", "Observant", "Careless", "Sleepy"]}]}, {"skill": "Cliffhanger", "text": "Aunt Rana checked her watch. \"The doors open in fifty minutes,\" she said. \"Hundreds of visitors are coming to see this painting.\"\n\nShe called the museum's head of security, Mr. Okafor. Within minutes he hurried into the gallery with a ring of keys at his belt.\n\n\"Nobody came in or out last night,\" he said. \"The cameras show only the two art movers this morning, carrying in the crate.\"\n\nNadia looked at the painting again, this time at the edges. Something on the side of the frame caught her eye. A corner of white paper was sticking out from behind the canvas.\n\n\"Wait,\" she said. \"There's something taped to the back.\"", "art": "<svg viewBox=\"0 0 400 220\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-hidden=\"true\"><rect width=\"400\" height=\"220\" fill=\"#e8f3fa\"/><rect x=\"0\" y=\"0\" width=\"400\" height=\"170\" rx=\"0\" fill=\"#f4efe6\" /><rect x=\"0\" y=\"170\" width=\"400\" height=\"50\" rx=\"0\" fill=\"#b98a55\" /><rect x=\"0\" y=\"166\" width=\"400\" height=\"6\" rx=\"0\" fill=\"#e3d6c0\" /><g transform=\"translate(100 40) scale(0.9 0.9)\"><rect x=\"-8\" y=\"-8\" width=\"216\" height=\"146\" rx=\"4\" fill=\"#b8862b\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"130\" rx=\"0\" fill=\"#f2e6c9\" /><rect x=\"0\" y=\"0\" width=\"200\" height=\"60\" rx=\"0\" fill=\"#cfe2ee\" /><path d=\"M0 60 q30 -30 60 -12 q30 -26 70 -4 q40 -22 70 6 l0 10 l-200 0 z\" fill=\"#b7c9c4\"/><rect x=\"0\" y=\"60\" width=\"200\" height=\"70\" rx=\"0\" fill=\"#6fa3c2\" /><path d=\"M6 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 68 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 78 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M6 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 88 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 98 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M6 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M28 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M50 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M72 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M94 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M116 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M138 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M160 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M182 108 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M15 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M37 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M59 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M81 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M103 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M125 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M147 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M169 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M191 118 q3 -4 6 0 q3 4 6 0\" stroke=\"#d6ebf5\" stroke-width=\"1.4\" fill=\"none\"/><rect x=\"0\" y=\"104\" width=\"80\" height=\"8\" rx=\"0\" fill=\"#8b5a2b\" /><rect x=\"10\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><rect x=\"60\" y=\"112\" width=\"5\" height=\"18\" rx=\"0\" fill=\"#6b4423\" /><line x1=\"150\" y1=\"130\" x2=\"147\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"156\" y1=\"130\" x2=\"154\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"162\" y1=\"130\" x2=\"161\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"168\" y1=\"130\" x2=\"165\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"174\" y1=\"130\" x2=\"172\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"180\" y1=\"130\" x2=\"179\" y2=\"100\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"186\" y1=\"130\" x2=\"183\" y2=\"104\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"192\" y1=\"130\" x2=\"190\" y2=\"108\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /><line x1=\"198\" y1=\"130\" x2=\"197\" y2=\"96\" stroke=\"#4f8a3c\" stroke-width=\"2.2\" stroke-linecap=\"round\" /></g><path d=\"M282 120 l26 -6 l4 22 l-28 4 z\" fill=\"#fff\" stroke=\"#999\"/><circle cx=\"296\" cy=\"126\" r=\"26\" fill=\"none\" stroke=\"#c2412d\" stroke-width=\"3\"/><circle cx=\"360\" cy=\"40\" r=\"22\" fill=\"#fff\" stroke=\"#333\" stroke-width=\"3\"/><line x1=\"360\" y1=\"40\" x2=\"360\" y2=\"26\" stroke=\"#333\" stroke-width=\"3\" stroke-linecap=\"round\" /><line x1=\"360\" y1=\"40\" x2=\"370\" y2=\"46\" stroke=\"#333\" stroke-width=\"3\" stroke-linecap=\"round\" /><text x=\"360\" y=\"80\" font-size=\"12\" fill=\"#16406b\" font-weight=\"700\" text-anchor=\"middle\" font-family=\"Poppins,Arial,sans-serif\">50 min</text></svg>", "qs": [{"id": "g1", "type": "mc", "q": "Why do they need to hurry?", "options": ["The doors open in fifty minutes", "A storm is coming", "The art movers are leaving", "The museum is about to close"]}, {"id": "g2", "type": "mc", "q": "What does Mr. Okafor say the cameras show?", "options": ["Nadia moving the painting", "Nothing at all", "A stranger sneaking in at night", "Only the two art movers carrying in the crate"]}, {"id": "g3", "type": "mc", "q": "What does Nadia notice at the end of Part 1?", "options": ["A key on the ladder", "A piece of paper sticking out from behind the painting", "A broken window", "The red boat on the floor"]}]}], "final": [{"id": "a_fr1", "type": "fr", "q": "Explain the difference between the foreground and the background of Morning on Clearwater Lake. Use details from the story."}, {"id": "a_fr2", "type": "fr", "q": "How did Nadia figure out that the painting on the wall was not the real one? Give two clues."}, {"id": "a_fr3", "type": "fr", "q": "Predict: What do you think the paper on the back of the painting will say? Use details from the story to support your prediction."}]};
+var LOCK = 'RP8zLgGU/WTmo15zPxAO7HlBwMyAL1jrrq9LzAytYIsJbN3XwZf1jjAr/+47FUwEIq/3HR7T0EKTbSz9xHsEOx3YX5uraKzVXVz4QyfDJzL0icNQu+dARvZEuzabvKBXRAMXh/1gOURQCm8S55yB+egqgyiD8rI6hxUVn/c+E/7fLgSLdBIbyvBWsKlgAz8y9lcFLL4TvwT9kmzssRPp5Va3STlHHn0fFZ/y7qgGBB+t4lBzfxUz+qXQrbIDPj+Gr1lfgDKWEMuysq/nSGtmlgPLLb4EapoMVgECm9ocMfMldKkbgL4PrNMEUZFo6bfVBcU0UjxDD/3nv8SpFSUda7wq+U+iVfRRD0r3M6ql55TR9T5PyOYXyv4eUQlZ2V5Jzx2xf32HkOd/5cBgVIWzW6YLiEo7T9d4XoHYtl4rPJD0/hrQAYq/N5ty57zseC4nTAmb+X7ZS3CY9lMyDDi5XH57c1ZASH6iyHJYH0VLcYs3RJBL/RJaFQg3PGXHMS99MMLtzRzcBkVrmp6DMxbp7YGeovIGn7bLDgvsJFD6TMTsABygXKV0d75KLJpfQJ47mh0XwDPGg7F5xOYzSVIeH28LjHvljih0hDBZu/JXLtq0zw90WSEWx1VVjiTfui7wdJjCPgnQ3nmyMhM94pQ1kNnVBZ15+HFpzOEGjkVmgQLQKRufYCGvEdywqLVBb69yDZkI9wE9OGdl0EZfHDRAlQbKMtrTjC4UsGm4eEjJ8CwDaQcPtcYw0sRf6jf6Azrn/hQozyp5aJbWZ6rrfXIA8sbxQXTwVHJ+4hWSIrlqQl6kBAnILEbsolCkCiD3tZsQmLWOZw7lfKSt6M9QdezBxvb3shyVoOhrBxu5VNEgn2+OV0uNHZHY+Vf3reWrDPbztyp3hd2rskAJdipu9GWVKCebrh8PGwOaisNxslfO+ZK+b8zpHHULdDeoYnHIVBAKbILd7QpYcyL8GKOEdMxifoHZJMdyNTXydMiUlNZRUkcVhNVpnfAmGjbVG0YRO463LgUC6/W8qFyE6qnwhmqYK6GjfyFnb0TtBAAhj/CrznBgghM1kyQqELWIJF3DhTOo3bEoLygXGX0b10J/pTDwfqmdQjVTa5ptnaLqwdZyiZcssuhV6j85eCtzSQrZ6krTHC90CWCP1DBXEP4J3w79WD5w9296M4fhktE4i6T5bBoGfAz/EwAJ';
+var MIN_WORDS = BOOK.grade === 3 ? 4 : 8;
+var KEY = 'storybook-' + BOOK.grade + '-' + BOOK.lockname;
+function fresh(){ return {step: 0, name: '', klass: '', answers: {}, submitted: false, started: null, finished: null}; }
+var state = load() || fresh();
+var app = document.getElementById('app');
+var N = BOOK.pages.length;           // story pages
+// steps: 0 = start, 1..N = pages, N+1 = final questions, N+2 = review/turn in, N+3 = done
+var TEACHER = null;                  // unlocked answer key while the teacher view is open
+var RESET_ARMED = false;
+
+document.body.className = 'g' + BOOK.grade;
+var th = BOOK.theme, rs = document.documentElement.style;
+['main','accent','soft','card','vocab','ink','tint'].forEach(function(k){ rs.setProperty('--' + k, th[k]); });
+document.title = BOOK.title + ' - ' + BOOK.part + ' - Grade ' + BOOK.grade;
+document.getElementById('ttl').textContent = BOOK.title + '  •  ' + BOOK.part + '  •  Grade ' + BOOK.grade;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function words(s){ return (s || '').trim().split(/\s+/).filter(Boolean).length; }
+
+// ----- answer key lock -----
+function fnv(str){ var b = unescape(encodeURIComponent(str)), h = 0x811c9dc5; for (var i = 0; i < b.length; i++) { h ^= b.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+function stream(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) & 255; }; }
+function unlock(code){
+  try {
+    var raw = atob(LOCK), next = stream(fnv(String(code).trim() + '|' + BOOK.lockname)), out = '';
+    for (var i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ next());
+    var k = JSON.parse(decodeURIComponent(escape(out)));
+    return k && k.ok === 'storykey' ? k : null;
+  } catch(e){ return null; }
+}
+
+function markVocab(text){
+  var h = esc(text);
+  Object.keys(BOOK.vocab).forEach(function(w){
+    var re = new RegExp('\\b(' + w + '(?:s|ed)?)\\b', 'gi');
+    h = h.replace(re, '<button type="button" class="vw" data-w="' + w + '">$1</button>');
+  });
+  return h.split('\n\n').map(function(p){ return '<p>' + p + '</p>'; }).join('');
+}
+
+function qHTML(q, n){
+  var a = state.answers[q.id], h = '<div class="q" data-id="' + q.id + '"><div class="qt">' + n + '. ' + esc(q.q) + '</div>';
+  if (q.type === 'mc') {
+    q.options.forEach(function(o, i){
+      h += '<button type="button" class="opt' + (a === i ? ' sel' : '') + '" data-q="' + q.id + '" data-i="' + i + '"><span class="l">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></button>';
+    });
+  } else {
+    h += '<textarea data-q="' + q.id + '" placeholder="Type your answer in complete sentences...">' + esc(a || '') + '</textarea>' +
+         '<div class="count" data-c="' + q.id + '"></div>';
+  }
+  return h + '</div>';
+}
+
+function answered(q){
+  var a = state.answers[q.id];
+  return q.type === 'mc' ? typeof a === 'number' : words(a) >= MIN_WORDS;
+}
+function qsFor(step){ return step >= 1 && step <= N ? BOOK.pages[step - 1].qs : step === N + 1 ? BOOK.final : []; }
+function allQs(){ var out = []; BOOK.pages.forEach(function(p){ out = out.concat(p.qs); }); return out.concat(BOOK.final); }
+function labels(){
+  var out = [];
+  BOOK.pages.forEach(function(p, i){ p.qs.forEach(function(q, k){ out.push({q: q, label: 'Page ' + (i + 1 + BOOK.offset) + ', question ' + (k + 1)}); }); });
+  BOOK.final.forEach(function(q, k){ out.push({q: q, label: 'Short response, question ' + (k + 1)}); });
+  return out;
+}
+
+function render(dir){
+  if (state.submitted) state.step = N + 3;
+  var s = state.step, nav = document.getElementById('nav');
+  document.getElementById('who').textContent = state.name ? state.name : '';
+  var total = allQs().length, done = allQs().filter(answered).length;
+  document.getElementById('prog').style.width = (s === 0 ? 0 : Math.min(100, done / total * 100)) + '%';
+  var dots = '';
+  for (var i = 1; i <= N + 1; i++) dots += '<span class="' + (i === s ? 'on' : (qsFor(i).every(answered) ? 'doneq' : '')) + '"></span>';
+  document.getElementById('dots').innerHTML = s === 0 || s === N + 3 ? '' : dots;
+  var cls = 'page' + (dir ? (dir > 0 ? ' flip-next' : ' flip-prev') : '');
+  if (s === 0) { nav.hidden = true; app.innerHTML = startHTML(); bindStart(); return; }
+  if (s === N + 3) { nav.hidden = true; app.innerHTML = '<div class="book"><div class="' + cls + '">' + (TEACHER ? reportHTML() : doneHTML()) + '</div></div>'; bindDone(); window.scrollTo(0, 0); return; }
+  nav.hidden = false;
+  var body;
+  if (s <= N) {
+    var p = BOOK.pages[s - 1], n = 0;
+    body = '<div class="grid"><section><span class="chip">' + esc(p.skill) + '</span><span class="pnum">Page ' + (s + BOOK.offset) + ' of ' + BOOK.total + '</span>' +
+      '<button class="listen" id="listen" type="button">&#128264; Listen</button>' +
+      '<div class="art">' + p.art + '</div><div class="story">' + markVocab(p.text) + '</div></section>' +
+      '<section class="qpanel"><h2>Read &amp; Respond</h2><div class="small">Answer while you read. Tap a red word to see what it means.</div>' +
+      p.qs.map(function(q){ return qHTML(q, ++n); }).join('') + '</section></div>';
+  } else if (s === N + 1) {
+    var m = 0;
+    body = '<div class="qpanel" style="max-width:820px;margin:0 auto"><h2>Short Response</h2>' +
+      '<div class="small">You finished ' + esc(BOOK.part) + '! ' + esc(BOOK.finalNote) + ' You can go back and reread any page.</div>' +
+      BOOK.final.map(function(q){ return qHTML(q, ++m); }).join('') + '</div>';
+  } else {
+    body = reviewHTML();
+  }
+  app.innerHTML = '<div class="book"><div class="' + cls + '">' + body + '</div></div>';
+  bindPage();
+  updateNav();
+  window.scrollTo(0, 0);
+}
+
+function startHTML(){
+  var p = BOOK.pages[0];
+  return '<div class="page start"><div class="art">' + p.art + '</div><h2>' + esc(BOOK.title) + '</h2>' +
+    '<div class="sub">' + esc(BOOK.subtitle) + '  •  ' + esc(BOOK.part) + ' (pages ' + (BOOK.offset + 1) + '-' + (BOOK.offset + N) + ')  •  Grade ' + BOOK.grade + '</div>' + (BOOK.recap ? '<div class="how"><b>The story so far:</b> ' + esc(BOOK.recap) + '</div>' : '') +
+    (state.name ? '<p>Welcome back, <b>' + esc(state.name) + '</b>!</p>' :
+    '<div class="field"><label for="nm">Your first and last name</label><input id="nm" autocomplete="off" maxlength="60"></div>' +
+    '<div class="field"><label for="kl">Your class or teacher (optional)</label><input id="kl" autocomplete="off" maxlength="40"></div>') +
+    '<ul class="how"><li>Read each page, then answer the questions next to it.</li><li>You must answer every question before you can turn the page.</li>' +
+    '<li>Tap a <b style="color:var(--vocab)">red word</b> to see what it means.</li><li>At the end, answer a few short response questions and press <b>Turn In</b>.</li>' +
+    '<li>You only get <b>one try</b>. After you turn it in, you cannot change your answers.</li></ul>' +
+    '<div class="err" id="serr"></div><button class="btn primary" id="go">' + (state.started ? 'Keep reading' : 'Start reading') + ' &#8594;</button></div>';
+}
+function bindStart(){
+  var go = document.getElementById('go'), err = document.getElementById('serr');
+  go.onclick = function(){
+    if (!state.name) {
+      var nm = document.getElementById('nm').value.trim().replace(/\s+/g, ' ');
+      if (nm.split(' ').length < 2 || nm.length < 4) { err.textContent = 'Please type your first and last name.'; return; }
+      state.name = nm; state.klass = document.getElementById('kl').value.trim();
+    }
+    state.started = state.started || new Date().toISOString();
+    if (!state.step || state.step < 1) state.step = 1;
+    save(); render(1);
+  };
+}
+
+function reviewHTML(){
+  var missing = labels().filter(function(x){ return !answered(x.q); }).map(function(x){ return x.label; });
+  var h = '<div class="start"><h2>Ready to turn in?</h2><p>Name: <b>' + esc(state.name) + '</b>' + (state.klass ? '  •  Class: <b>' + esc(state.klass) + '</b>' : '') + '</p>';
+  if (missing.length) h += '<div class="how"><b>Finish these first:</b><ul class="review">' + missing.map(function(m){ return '<li>' + m + '</li>'; }).join('') + '</ul></div>';
+  else h += '<p>You answered every question. You can press <b>Back</b> to check your answers.</p><p><b>Remember:</b> you only get one try. After you press <b>Turn In</b>, you cannot change your answers.</p>';
+  return h + '</div>';
+}
+
+function fmt(d){ try { return new Date(d).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}); } catch(e){ return ''; } }
+
+function doneHTML(){
+  return '<div class="done"><h2>Turned in! Great job, ' + esc(state.name.split(' ')[0]) + '!</h2>' +
+    '<p>Your answers are saved on this device. <b>Bring this device to school</b> and show this screen to your teacher.</p>' +
+    '<p class="small">Turned in ' + esc(fmt(state.finished)) + '. You only get one try, so this part is finished.</p>' +
+    '<div class="teach noprint"><button class="tlink" id="tShow" type="button">Teacher</button>' +
+    '<div class="tbox" id="tBox" hidden><input id="tCode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Teacher code">' +
+    '<button class="btn primary" id="tGo" type="button">Show score</button></div><div class="err" id="tErr"></div></div></div>';
+}
+
+function grade(){
+  var right = 0, total = 0;
+  allQs().forEach(function(q){ if (q.type === 'mc') { total++; if (state.answers[q.id] === TEACHER.mc[q.id]) right++; } });
+  return {right: right, total: total};
+}
+function reportHTML(){
+  var g = grade(), pct = g.total ? Math.round(g.right / g.total * 100) : 0;
+  var mins = state.started && state.finished ? Math.max(1, Math.round((new Date(state.finished) - new Date(state.started)) / 60000)) : '';
+  var h = '<div class="report"><h2>' + esc(state.name) + '</h2><div class="small">' + (state.klass ? esc(state.klass) + '  •  ' : '') +
+    esc(BOOK.title) + ', ' + esc(BOOK.part) + ', Grade ' + BOOK.grade + '  •  Turned in ' + esc(fmt(state.finished)) + (mins ? '  •  ' + mins + ' min' : '') + '</div>' +
+    '<div class="sum"><div>Multiple choice<b>' + g.right + ' / ' + g.total + '</b></div><div>Percent<b>' + pct + '%</b></div>' +
+    '<div>Written answers<b>' + allQs().filter(function(q){ return q.type === 'fr'; }).length + '</b>to read below</div></div>';
+  labels().forEach(function(x){
+    var q = x.q, a = state.answers[q.id];
+    if (q.type === 'mc') {
+      var ok = a === TEACHER.mc[q.id];
+      h += '<div class="ri ' + (ok ? 'right' : 'wrong') + '"><div class="lab">' + x.label + '</div><div>' + esc(q.q) + '</div>' +
+        '<div class="ans"><span class="mark">' + (ok ? '&#10004; ' : '&#10008; ') + '</span>' + (typeof a === 'number' ? esc('ABCD'[a] + '. ' + q.options[a]) : '(no answer)') + '</div>' +
+        (ok ? '' : '<div class="key">Correct answer: ' + esc('ABCD'[TEACHER.mc[q.id]] + '. ' + q.options[TEACHER.mc[q.id]]) + '</div>') + '</div>';
+    } else {
+      h += '<div class="ri"><div class="lab">' + x.label + ' (written)</div><div>' + esc(q.q) + '</div>' +
+        '<div class="ans"><b>Student:</b> ' + esc(a || '(no answer)') + '</div>' +
+        '<div class="key"><b>Sample answer:</b> ' + esc(TEACHER.sample[q.id] || '') + '</div></div>';
+    }
+  });
+  return h + '<div class="tbox noprint" style="justify-content:flex-start;margin-top:16px">' +
+    '<button class="btn primary" id="tHide" type="button">Hide score</button>' +
+    '<button class="btn ghost" id="tReset" type="button">' + (RESET_ARMED ? 'Press again to erase and let the student retake' : 'Let this student retake') + '</button></div></div>';
+}
+function bindDone(){
+  var show = document.getElementById('tShow');
+  if (show) {
+    var box = document.getElementById('tBox'), inp = document.getElementById('tCode'), err = document.getElementById('tErr');
+    show.onclick = function(){ box.hidden = !box.hidden; if (!box.hidden) inp.focus(); };
+    var tryIt = function(){
+      var k = unlock(inp.value);
+      if (!k) { err.textContent = 'That code is not right.'; inp.value = ''; return; }
+      TEACHER = k; RESET_ARMED = false; render();
+    };
+    document.getElementById('tGo').onclick = tryIt;
+    inp.onkeydown = function(e){ if (e.key === 'Enter') tryIt(); };
+  }
+  var hide = document.getElementById('tHide');
+  if (hide) hide.onclick = function(){ TEACHER = null; RESET_ARMED = false; render(); };
+  var reset = document.getElementById('tReset');
+  if (reset) reset.onclick = function(){
+    if (!RESET_ARMED) { RESET_ARMED = true; render(); return; }
+    TEACHER = null; RESET_ARMED = false; state = fresh(); save(); render();
+  };
+}
+
+function bindPage(){
+  Array.prototype.forEach.call(app.querySelectorAll('.opt'), function(b){
+    b.onclick = function(){
+      var id = b.getAttribute('data-q');
+      state.answers[id] = +b.getAttribute('data-i'); save();
+      Array.prototype.forEach.call(app.querySelectorAll('.opt[data-q="' + id + '"]'), function(o){ o.classList.toggle('sel', o === b); });
+      updateNav(); refreshTop();
+    };
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('textarea'), function(t){
+    var id = t.getAttribute('data-q');
+    var c = app.querySelector('[data-c="' + id + '"]');
+    var upd = function(){ var n = words(t.value); c.textContent = n < MIN_WORDS ? 'Write at least ' + MIN_WORDS + ' words (' + n + ' so far)' : n + ' words ✔'; };
+    t.oninput = function(){ state.answers[id] = t.value; save(); upd(); updateNav(); refreshTop(); };
+    upd();
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('.vw'), function(b){
+    b.onclick = function(e){ e.stopPropagation(); showTip(b); };
+  });
+  var l = document.getElementById('listen');
+  if (l) l.onclick = function(){
+    if (!('speechSynthesis' in window)) return;
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); l.innerHTML = '&#128264; Listen'; return; }
+    var u = new SpeechSynthesisUtterance(BOOK.pages[state.step - 1].text.replace(/\n\n/g, ' '));
+    u.rate = BOOK.grade === 3 ? 0.85 : 0.95; u.onend = function(){ l.innerHTML = '&#128264; Listen'; };
+    speechSynthesis.speak(u); l.innerHTML = '&#9632; Stop';
+  };
+}
+function refreshTop(){
+  var total = allQs().length, done = allQs().filter(answered).length;
+  document.getElementById('prog').style.width = (done / total * 100) + '%';
+}
+var tip;
+function showTip(b){
+  hideTip();
+  var w = b.getAttribute('data-w');
+  tip = document.createElement('div'); tip.className = 'tip';
+  tip.innerHTML = '<b>' + esc(w) + '</b>: ' + esc(BOOK.vocab[w]);
+  document.body.appendChild(tip);
+  var r = b.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left)) + 'px';
+  tip.style.top = (r.bottom + 8 + tip.offsetHeight > window.innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px';
+}
+function hideTip(){ if (tip) { tip.remove(); tip = null; } }
+document.addEventListener('click', hideTip);
+window.addEventListener('scroll', hideTip);
+
+function updateNav(){
+  var s = state.step, next = document.getElementById('next'), need = document.getElementById('need');
+  document.getElementById('back').disabled = s <= 1;
+  if (s <= N + 1) {
+    var ok = qsFor(s).every(answered);
+    next.disabled = !ok;
+    next.innerHTML = s < N ? 'Next page &#8594;' : (s === N ? 'Final questions &#8594;' : 'Review &#8594;');
+    need.textContent = ok ? '' : 'Answer all the questions on this page to keep going.';
+  } else {
+    next.disabled = !allQs().every(answered);
+    next.innerHTML = 'Turn In &#10004;';
+    need.textContent = '';
+  }
+}
+
+document.getElementById('back').onclick = function(){ if (state.step > 1 && !state.submitted) { state.step--; save(); render(-1); } };
+document.getElementById('next').onclick = function(){
+  var s = state.step;
+  if (state.submitted) return;
+  if (s <= N + 1) { if (!qsFor(s).every(answered)) return; state.step++; save(); render(1); return; }
+  if (!allQs().every(answered)) return;
+  state.submitted = true; state.finished = new Date().toISOString(); state.step = N + 3; save(); render(1);
+};
+document.addEventListener('keydown', function(e){
+  if (/TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight' && !document.getElementById('next').disabled && state.step > 0 && state.step <= N + 1) document.getElementById('next').click();
+  if (e.key === 'ArrowLeft' && state.step > 1 && state.step <= N + 2) document.getElementById('back').click();
+});
+// If the story is open in two tabs, keep them in step so a turned-in story stays locked.
+window.addEventListener('storage', function(e){ if (e.key === KEY) { state = load() || fresh(); render(); } });
+
+render();
+</script>
+</body>
+</html>
